@@ -1,0 +1,17 @@
+wget
+fastfetch
+btop
+duf
+bat
+eza
+fzf
+ripgrep
+fd
+zoxide
+jq
+gum
+tealdeer
+zellij
+topgrade
+neovim
+yazi

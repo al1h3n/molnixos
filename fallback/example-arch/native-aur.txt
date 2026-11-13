@@ -1,0 +1,4 @@
+noctalia-shell
+vscodium-bin
+cloudflare-warp-bin
+librewolf-bin

@@ -1,0 +1,4 @@
+.config/noctalia/config.toml	config/noctalia-v5.toml
+@HOME@/.config/qBittorrent/qBittorrent.conf	config/qbittorrent.ini
+@SHARED@/config/swaync/colors/noctalia.css	config/swaync/colors/noctalia.css.in
+@SHARED@/config/wlogout/colors/noctalia.css	config/wlogout/colors/noctalia.css.in

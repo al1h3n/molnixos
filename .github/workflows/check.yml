@@ -1,0 +1,32 @@
+# Evaluate every host on every push: catches missing options, packages that do
+# not exist on a platform and broken paths before they reach a real machine.
+# Nothing is built, so it takes minutes, not hours.
+name: check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      - name: Resolver unit tests
+        run: nix eval --raw --impure --expr 'import ./tests/unit.nix { lib = (builtins.getFlake "nixpkgs").lib; }'
+      - name: Evaluate every host (NixOS, macOS, Arch, Debian, Alpine)
+        run: tests/eval-all.sh
+        env:
+          MOLNI_STUB_FONTS: 1 # apple-fonts downloads ~GBs from Apple while evaluating
+      - name: Shell scripts
+        run: nix run nixpkgs#shellcheck -- -s bash tests/*.sh tests/lib/*.sh
+
+  native-names:
+    # Online check of every distro package name in modules/home/registry.nix.
+    runs-on: ubuntu-latest
+    continue-on-error: true # a renamed upstream package should not block pushes
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      - run: tests/verify-native.sh

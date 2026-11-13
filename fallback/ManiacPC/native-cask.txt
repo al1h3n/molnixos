@@ -1,0 +1,9 @@
+vscodium
+wezterm
+obs
+qbittorrent
+steam
+prismlauncher
+cloudflare-warp
+obsidian
+librewolf
