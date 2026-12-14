@@ -35,12 +35,12 @@ let
 
   themePackage = pkgs.stdenvNoCC.mkDerivation {
     pname = "plymouth-theme-${activeTheme}";
-    version = "unstable-2023-05-22";
+    version = "unstable-2023-08-22";
 
     src = pkgs.fetchFromGitHub {
       owner = "adi1090x";
       repo = "plymouth-themes";
-      rev = "master";
+      rev = "5d8817458d764bff4ff9daae94cf1bbaabf16ede"; # master, 2023-08-22
       inherit (theme) hash;
       forceFetchGit = true;
       sparseCheckout = [ theme.path ];
@@ -57,13 +57,12 @@ let
     '';
   };
 in {
-  boot = {
-    plymouth = {
-      enable = true;
-      theme = activeTheme;
-      themePackages = [ themePackage ];
-    };
-    initrd.systemd.enable = true; # note: global change, not just cosmetic.
+  # The systemd initrd Plymouth needs is the only initrd since 27.05, so
+  # boot.initrd.systemd.enable is gone (setting it is now an error).
+  boot.plymouth = {
+    enable = true;
+    theme = activeTheme;
+    themePackages = [ themePackage ];
   };
 }
 

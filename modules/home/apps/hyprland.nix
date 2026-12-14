@@ -32,7 +32,7 @@ in {
     # Plugins must be built against the exact Hyprland that loads them, so
     # they only work with the nixpkgs Hyprland.
     hyprglass
-    # hypr3d # Loaded by the shared Lua config from the Home Manager profile.
+    hypr3d # Loaded by the shared Lua config from the Home Manager profile.
     # Config autocompletion - lua-language-server
   ];
 }

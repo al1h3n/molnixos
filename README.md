@@ -149,8 +149,19 @@ Turn off WARP: `warp-cli disconnect`
 #### Updating lock files
 ```bash
 nix flake update
-```### How to launch lazyspotify? (ONLY WITH SPOTIFY PREMIUM)
-Follow [these](https://github.com/dubeyKartikay/lazyspotify#configuration) instructions.
+```
+
+#### Hypr3D render test
+`nix build .#checks.x86_64-linux.hypr3d-sampling` renders two tiny glTF scenes
+headless and fails when an upstream Hypr3D change breaks `pkgs/hypr3d-*.patch`.
+
+#### hardware-configuration.nix is missing
+`molnios` copies `/etc/nixos/hardware-configuration.nix` into `hosts/<host>/`
+and stages it (`git add -f`), never commits it. By hand:
+```bash
+cp /etc/nixos/hardware-configuration.nix hosts/$(hostname)/
+git add -f hosts/$(hostname)/hardware-configuration.nix
+```
 
 #### Warning: can't download asset from repo.
 Just install WARP, you have 2 methods.

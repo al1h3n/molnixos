@@ -53,7 +53,7 @@ in
     native = { pacman = [ "zsh" ]; apt = [ "zsh" ]; apk = [ "zsh" ]; };
   };
   cli = {
-    # Everyday CLI tools. On NixOS these are already in environment.systemPackages.
+    # Everyday CLI tools, on every OS (NixOS too: no copy in environment.systemPackages).
     pkgs = p: with p; [
       curl wget git openssh
       fastfetch btop duf
@@ -93,9 +93,8 @@ in
   };
   yazi = {
     file = apps + "/yazi.nix";
-    # Same override as associations.nix and NixOS's systemPackages, so all
-    # three are one store path (two different yazis would collide).
-    pkgs = p: [ (p.yazi.override { _7zz = p._7zz-rar; }) ];
+    # RAR support comes from the overlay in lib/default.nix.
+    pkgs = p: [ p.yazi ];
     native = { pacman = [ "yazi" ]; apk = [ "yazi" ]; brew = [ "yazi" ]; }; # apk: verify
   };
   lsp = { file = apps + "/lsp.nix"; };
@@ -213,6 +212,8 @@ in
     gui = true;
     native = { pacman = [ "prismlauncher" ]; cask = [ "prismlauncher" ]; };
   };
+  # Launcher of the Rust Minecraft rewrite, from the `horizon` flake input.
+  horizon = { file = apps + "/horizon.nix"; on = [ "linux" ]; gui = true; };
   obs = {
     file = apps + "/obs.nix";
     on = [ "linux" "darwin" ];

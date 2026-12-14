@@ -26,12 +26,12 @@
         SDL2_image
 
         # X11 (for XWayland - SDL defaults to X11)
-        libX11
-        libXext
-        libXrandr
-        libXi
-        libXcursor
-        libXfixes
+        libx11
+        libxext
+        libxrandr
+        libxi
+        libxcursor
+        libxfixes
 
         # Wayland
         wayland

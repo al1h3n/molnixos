@@ -1,29 +1,22 @@
 # wiki.nixos.org/wiki/NVIDIA
-{ config, ... }: {
-  boot.blacklistedKernelModules = [ "nouveau" ]; # Remove open-source driver.
-  services.xserver.videoDrivers = [ "nvidia" ];
+# Only what differs from the NixOS module's defaults. Already done by it:
+# nouveau blacklisted, modesetting (driver >= 535), nvidia-settings, the VA-API
+# driver (hardware.nvidia.videoAcceleration), the `stable` driver branch.
+{ ... }: {
+  services.xserver.videoDrivers = [ "nvidia" ]; # Turns the NVIDIA module on.
   hardware.nvidia = {
-    modesetting.enable = true;
-
-    # Nvidia power management. Experimental, and can cause sleep/suspend to fail.
-    # Keep this false unless you have graphical corruption after waking up from sleep.
-    powerManagement.enable = true;
-
-    # Fine-grained power management. Turns off GPU when not in use.
-    # Experimental and only works on modern Nvidia GPUs (Turing or newer).
-    powerManagement.finegrained = false;
-
-    # Use the proprietary closed-source driver.
-    # (Set to true ONLY if you have an RTX 2000 series or newer AND want the open-source kernel modules).
+    # Open kernel modules: required on RTX 50xx, recommended from RTX 20xx (Turing).
+    # GTX 9xx/10xx: set false and branch = "legacy_580". NixOS asks for an explicit choice.
     open = true;
 
-    # Enable the Nvidia settings menu, accessible via `nvidia-settings`.
-    nvidiaSettings = true;
+    # Keeps VRAM across sleep/hibernate (no corruption after waking up).
+    # With driver >= 595 and open modules it uses kernel suspend notifiers.
+    powerManagement.enable = true;
+    # The VRAM copy goes to a disk folder, never to a RAM-backed /tmp.
+    moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
 
-    # Select the appropriate driver version for your specific GPU.
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
-    # production - LTS, stable - default.
-    # If you have an older GPU (e.g., GTX 900 series or older), you might need a legacy driver:
-    # package = config.boot.kernelPackages.nvidiaPackages.legacy_470;
+    # Driver branch: "stable" (default), "production", "new_feature", "beta",
+    # "latest", "legacy_580" (GTX 9xx/10xx). Older cards: `package = ...legacy_470`.
+    # branch = "latest";
   };
 }

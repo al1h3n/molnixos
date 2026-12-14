@@ -95,11 +95,11 @@ the upstream option source, or by a test. "Fixed" = fixed in this branch.
 | X2 | `apple-fonts` input downloads Apple's `.dmg` files **during evaluation** (eval needs Apple's CDN) | Documented; tests stub it. Consider fetching fonts in a normal derivation |
 | X3 | `home/dots/sddm.nix` is a NixOS module inside the Home Manager folder | Moved to `modules/nixos/desktop/` |
 | X4 | `icons-src.nix` uses `builtins.fetchTarball` of `master` without hash (impure, re-fetched hourly) | Open (module is off) — pin with `fetchFromGitHub` + hash |
-| X5 | `system/packages/molnios-install.nix`: `builtins.fetchurl` without hash (not imported) | Open |
+| X5 | `system/packages/molnios-install.nix`: `builtins.fetchurl` without hash (not imported) | Removed 2026-12 (the `molnios` command in `modules/home/core.nix` replaces it) |
 | X6 | `channel = "stable"` switch was dead (`nixpkgs-stable.follows = nixpkgs`) | Removed; one channel |
 | X7 | **Security:** `sudo` NOPASSWD for `nvim`, `ln`, `systemctl` (`sudo nvim` = passwordless root shell; `sudo ln` can replace any system file) | **Open — your decision.** Recommendation: keep NOPASSWD only for `nixos-rebuild`, `reboot`, `poweroff` |
 | X8 | `system.autoUpgrade` runs `nix flake update` as root in your checkout daily → uncommitted `flake.lock` changes | Kept; consider updating in CI instead |
-| X9 | `hardware/amd.nix` uses `hardware.opengl.*` (renamed to `hardware.graphics` in 24.11) and `amdgpu-pro` | Open — evaluate before enabling |
+| X9 | `hardware/amd.nix` uses `hardware.opengl.*` (renamed to `hardware.graphics` in 24.11) and `amdgpu-pro` | Fixed 2026-12: Mesa + `hardware.amdgpu.*`, evaluated |
 
 ### molnios-windows
 | # | Bug | Status |

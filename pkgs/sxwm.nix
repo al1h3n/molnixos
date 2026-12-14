@@ -1,13 +1,13 @@
-{ stdenv, lib, src, xorg }:
+{ stdenv, lib, src, libx11, libxinerama, libxcursor }:
 stdenv.mkDerivation {
   pname = "sxwm";
   version = "unstable";
   inherit src;
 
   buildInputs = [
-    xorg.libX11
-    xorg.libXinerama
-    xorg.libXcursor
+    libx11
+    libxinerama
+    libxcursor
   ];
 
   # gnumake was dropped from nativeBuildInputs: stdenv already provides GNU make.

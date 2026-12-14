@@ -3,24 +3,11 @@
 # When WARP is enabled -> WARP's DNS, when disabled -> these ones.
 { ... }: {
   networking = {
-    nameservers = [
-      # Cloudflare.
-      # "1.1.1.3"
-      # "1.0.0.3"
-      # "2606:4700:4700::1113"
-      # "2606:4700:4700::1003"
+    # Cloudflare instead: "1.1.1.3" "1.0.0.3" "2606:4700:4700::1113" "2606:4700:4700::1003"
+    nameservers = import ./dns-servers.nix;
 
-      # QuadDNS.
-      "9.9.9.9"
-      "149.112.112.112"
-      "2620:fe::fe"
-      "2620:fe::9"
-    ];
-
-    # Prevent DHCP from overriding your DNS.
-    dhcpcd.extraConfig = "nohook resolv.conf";
-
-    # If you use NetworkManager (nm-applet suggests you do).
+    # NetworkManager must not overwrite /etc/resolv.conf with the router's DNS.
+    # (It also disables dhcpcd, so no dhcpcd option is needed.)
     networkmanager.dns = "none";
   };
 }

@@ -1,16 +1,15 @@
-# nixos.wiki/wiki/AMD_GPU
-{ pkgs, ... }: {
-  services.xserver.videoDrivers = [ "amdgpu-pro" ];
-  boot.initrd.kernelModules = [ "amdgpu" ];
+# wiki.nixos.org/wiki/AMD_GPU
+# Mesa (radeonsi for OpenGL, RADV for Vulkan) is the driver: AMDGPU-PRO and
+# AMDVLK were removed from nixpkgs, and hardware.graphics already ships Mesa.
+{ ... }: {
+  services.xserver.videoDrivers = [ "amdgpu" ];
 
-  environment.systemPackages = [ pkgs.nvtopPackages.amd ];
-
-  # Required for OpenGL and OpenCL (Pro version)
-  hardware.opengl.extraPackages = [ pkgs.amdgpu-pro-all ];
+  hardware.amdgpu = {
+    initrd.enable = true; # Load amdgpu in stage 1: native resolution from the start.
+    opencl.enable = true; # ROCm OpenCL (Blender, DaVinci, hashcat...).
+    overdrive.enable = true; # Lets CoreCtrl change clocks and voltages.
+  };
 
   # Tuning your GPU (AMD exclusive).
-  programs.corectrl = {
-    enable = true;
-    gpuOverclock.enable = true;
-  };
+  programs.corectrl.enable = true;
 }

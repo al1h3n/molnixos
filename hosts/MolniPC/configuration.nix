@@ -9,7 +9,15 @@ in {
   # 1. Import files.
   imports = [
       # Hardware.
-      ./hardware-configuration.nix
+      # Per machine, never committed: molnios.sh copies /etc/nixos/hardware-configuration.nix
+      # here and stages it (flakes only see files git knows about).
+      (if builtins.pathExists ./hardware-configuration.nix then ./hardware-configuration.nix
+       else throw ''
+         hosts/${variables.host_name}/hardware-configuration.nix is missing (or not known to git).
+         Run `molnios`, or by hand from the molnixos checkout:
+           cp /etc/nixos/hardware-configuration.nix hosts/${variables.host_name}/
+           git add -f hosts/${variables.host_name}/hardware-configuration.nix
+       '')
       ../../modules/nixos/hardware
       ../../modules/nixos/hardware/mouse.nix
       ../../modules/nixos/hardware/mouse-logitech.nix # Remove Logi mouse failures during boot.
@@ -90,7 +98,8 @@ in {
       isNormalUser = true;
       # "plugdev", "storage" and "optical" are Arch-isms: NixOS never creates
       # those groups, so listing them did nothing (`id` never showed them).
-      extraGroups = [ "wheel" "input" "libvirtd" "lp" "networkmanager" "i2c" "uinput" ];
+      # networkmanager + video: modules/nixos/hardware/default.nix.
+      extraGroups = [ "wheel" "input" "libvirtd" "lp" "i2c" "uinput" ];
       shell = pkgs.fish;
     };
   };
@@ -119,9 +128,6 @@ in {
     power-profiles-daemon.enable = true;
   };
 
-  # For org.freedesktop.portal.Settings (also lazyspotify).
-  security.pam.services.login.enableGnomeKeyring = true;
-
   programs = {
     git.enable = true;
     zsh.enable = true;
@@ -148,10 +154,11 @@ in {
       SHARED_MEDIA_PATH = variables.media; # Wallpapers.
       L_PATH = variables.lshared;
 
-      __EGL_VENDOR_LIBRARY_DIRS = "/run/opengl-driver/share/glvnd/egl_vendor.d";
+      # Wayland flags for nixpkgs' Chromium/Electron wrappers (IME, decorations).
+      # Gone: __EGL_VENDOR_LIBRARY_DIRS (libglvnd's default already), NVD_BACKEND
+      # (direct is nvidia-vaapi-driver's default since 0.0.14), ELECTRON_OZONE_PLATFORM_HINT(S)
+      # (misspelt, and Electron 38+ picks Wayland by itself).
       NIXOS_OZONE_WL = "1";
-      ELECTRON_OZONE_PLATFORM_HINTS = "auto";
-      NVD_BACKEND = "direct";
 
       JAVA_HOME = "${pkgs.temurin-bin-21}";
 
@@ -161,24 +168,18 @@ in {
       TERMINAL = "kitty";
     };
 
+    # Already installed elsewhere, so not listed: curl, openssh, git, grub2
+    # (grub-reboot) by NixOS itself; wget fastfetch btop duf bat eza fzf
+    # ripgrep fd gum, yazi and nurl by the "cli", "yazi" and "nix-tools" apps
+    # of the base profile (Home Manager, every OS).
     systemPackages = with pkgs; [
       # Main tools.
-      nurl # Fetch hash from git repos.
-      curl wget git
-      openssh
       libnotify killall ffmpegthumbnailer font-manager
-      fastfetch countryfetch btop neovim micro mousepad
+      countryfetch neovim micro mousepad
       mpv file
-      duf # Mini alternative for disks usage.
-      pavucontrol pulseaudio
-      bat eza fzf ripgrep fd # fd - find, ripgrep [rg] - grep.
+      pavucontrol
+      pulseaudio # Only the pactl/paplay clients; PipeWire is the server.
       impala bluetui wiremix # Wi-Fi, BlueTooth, PipeWire.
-      # superfile
-      (yazi.override {
-        _7zz = _7zz-rar;  # Support for RAR extraction
-      })
-      gum # Useful for shell scripts.
-      grub2 # grub-reboot INDEX.
     ];
   };
 

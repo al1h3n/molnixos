@@ -96,3 +96,7 @@ todo
 TODO
 todo.md
 TODO.md
+
+# Per machine. molnios.sh copies it from /etc/nixos and stages it with
+# `git add -f` so the flake can see it; it is never meant to be committed.
+hosts/*/hardware-configuration.nix

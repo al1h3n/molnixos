@@ -1,12 +1,10 @@
+# Intel Arc and Intel iGPUs from Broadwell (2015) on. Older ones: integrated-intel-old.nix.
 { pkgs, ... }: {
-  environment.systemPackages = [ pkgs.nvtopPackages.intel ];
-  hardware.graphics = {
-    extraPackages = with pkgs; [
-      intel-media-driver  # For modern Intel GPUs
-      vpl-gpu-rt          # For OneVPL and better compatibility
-      intel-compute-runtime # For OpenCL/Level Zero
-    ];
-  };
+  hardware.graphics.extraPackages = with pkgs; [
+    intel-media-driver  # VA-API (iHD) for modern Intel GPUs
+    vpl-gpu-rt          # oneVPL (QSV) encode/decode
+    intel-compute-runtime # OpenCL / Level Zero
+  ];
 
   # Optional: For older Arc cards or early firmware, you may need to force probe
   # boot.kernelParams = [ "i915.force_probe=<your-gpu-id>" ];

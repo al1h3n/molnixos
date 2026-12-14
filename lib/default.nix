@@ -25,10 +25,18 @@ let
   # unless a module actually uses one of them.
   overlays = [
     inputs.nur.overlays.default
-    (final: prev: { tuilet = final.callPackage ../pkgs/tuilet.nix { src = inputs.tuilet; }; })
+    (final: prev: {
+      tuilet = final.callPackage ../pkgs/tuilet.nix { src = inputs.tuilet; };
+      # yazi with RAR extraction everywhere it is used (one store path, no collisions).
+      yazi = prev.yazi.override { _7zz = final._7zz-rar; };
+    })
     (final: prev: {
       hyprglass = final.callPackage ../pkgs/hyprglass.nix {
         src = inputs.hyprglass;
+        inherit (final.hyprlandPlugins) mkHyprlandPlugin;
+      };
+      hypr3d = final.callPackage ../pkgs/hypr3d.nix {
+        src = inputs.hypr3d;
         inherit (final.hyprlandPlugins) mkHyprlandPlugin;
       };
     })

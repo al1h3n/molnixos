@@ -13,7 +13,7 @@
       mkdir -p ~/.config/variety/scripts
       cat > ~/.config/variety/scripts/set_wallpaper.sh << 'EOF'
   #!/bin/sh
-  ${pkgs.waypaper}/bin/waypaper --wallpaper "$1" --backend swww --restore
+  ${pkgs.waypaper}/bin/waypaper --wallpaper "$1" --backend awww --restore
   EOF
       chmod +x ~/.config/variety/scripts/set_wallpaper.sh
     '';

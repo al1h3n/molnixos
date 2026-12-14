@@ -1,8 +1,6 @@
 { pkgs, lib, ... }: {
   home.packages = with pkgs; [ # For file previews.
-    (yazi.override {
-      _7zz = _7zz-rar;  # Support for RAR extraction
-    })
+    yazi # With RAR extraction (overlay in lib/default.nix).
     ffmpeg-full # Video
     p7zip # Archives
     jq # .json (not .jsonc)

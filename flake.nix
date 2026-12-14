@@ -80,7 +80,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-	  # LazySpotify - Spotify in terminal.
+    # LazySpotify - Spotify in terminal.
     # lazyspotify = {
     #    url = "github:dubeyKartikay/lazyspotify";
     #    flake = false; # repo has no flake.nix
@@ -167,14 +167,16 @@
     #   flake = false;
     # };
 
-    # 3D environment in hyprland.
-    # hypr3d = {
-    #   url = "github:samine825/Hypr3D";
-    #   flake = false;
-    # };
+    # 3D environment in hyprland. Two local fixes in pkgs/hypr3d-*.patch,
+    # guarded by `nix build .#checks.x86_64-linux.hypr3d-sampling`.
+    hypr3d = {
+      url = "github:samine825/Hypr3D";
+      flake = false;
+    };
 
-	# Minecraft on Rust.
-	horizon = {
+    # Horizon - Minecraft: Java Edition rewritten in Rust. Its launcher is the
+    # "horizon" app (profiles/gaming.nix, modules/home/apps/horizon.nix).
+    horizon = {
       url = "github:horizon-rust/horizon";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -239,13 +241,25 @@
         };
       });
 
-      # `nix flake check` - pure unit tests of the resolver (fast, no nixpkgs build).
-      checks = forSystems (pkgs: {
-        unit = pkgs.runCommand "molni-unit-tests" { } ''
-          echo ${lib.escapeShellArg (import ./tests/unit.nix { inherit lib; resolve = molni.resolve; })}
-          touch $out
-        '';
-      });
+      # `nix flake check` - pure unit tests of the resolver (fast, no nixpkgs
+      # build), plus a headless render test of the patched Hypr3D on Linux.
+      checks = forSystems (
+        pkgs:
+        {
+          unit = pkgs.runCommand "molni-unit-tests" { } ''
+            echo ${lib.escapeShellArg (import ./tests/unit.nix { inherit lib; resolve = molni.resolve; })}
+            touch $out
+          '';
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          hypr3d-sampling = pkgs.callPackage ./pkgs/test-hypr3d-sampling.nix {
+            hypr3d = pkgs.callPackage ./pkgs/hypr3d.nix {
+              src = inputs.hypr3d;
+              inherit (pkgs.hyprlandPlugins) mkHyprlandPlugin;
+            };
+          };
+        }
+      );
 
       formatter = forSystems (pkgs: pkgs.nixfmt);
     };
