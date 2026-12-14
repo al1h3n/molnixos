@@ -1,8 +1,5 @@
-# libvirtd is lazy here: the daemon is NOT started at boot, only its sockets
-# are. The first client to touch /var/run/libvirt/libvirt-sock (virt-manager,
-# virsh, virt-viewer) triggers socket activation and systemd starts the daemon
-# then. Nothing runs while you are not using VMs, and boot/shutdown no longer
-# wait on it.
+# libvirtd lazy: only sockets at boot; first client (virt-manager, virsh)
+# socket-activates daemon. No VMs = nothing runs, boot/shutdown never wait.
 { pkgs, lib, ... }: {
   virtualisation.libvirtd = {
     enable = true;
@@ -27,9 +24,9 @@
   };
 
   systemd.services = {
-    # The two units the NixOS module pulls into multi-user.target. Dropping
+    # Two units NixOS module pulls into multi-user.target. Dropping
     # them is what turns "always running" into "on demand"; libvirtd.socket
-    # stays in sockets.target and does the activation.
+    # stays in sockets.target and does activation.
     libvirtd.wantedBy = lib.mkForce [ ];
     libvirt-guests.wantedBy = lib.mkForce [ ];
     libvirtd.serviceConfig = {

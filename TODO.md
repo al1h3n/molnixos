@@ -1,5 +1,9 @@
-### Loop tasks
-1. Update `rev` and `hash` in `modules/nixos/desktop/*-theme.nix` (scripts provided).
-2. Update `hyprglass` branch in `flake.nix`.
-3. After `nix flake update hypr3d`: `nix build .#checks.x86_64-linux.hypr3d-sampling`;
-   if a patch stops applying, rebase it (see docs/ISSUES.md, "Hypr3D patches").
+### Loop
+1. Bump `rev` + `hash` in `modules/nixos/desktop/*-theme.nix` (scripts inside).
+2. Bump `hyprglass` branch in `flake.nix` with Hyprland release.
+3. After `hypr3d` lock bump: `nix build .#checks.x86_64-linux.hypr3d-sampling`. Patch fails -> rebase it (`diff -ruN a b`).
+
+### Open
+- Remove `L_PATH` / `SHARED_PATH` / `SHARED_MEDIA_PATH` aliases (`modules/home/core.nix`) after 2027-06.
+- `icons-src.nix`: pin `fetchTarball` (rev + hash) before enabling `icons-custom`.
+- sudo NOPASSWD on `nvim` / `systemctl` / `ln` = root shell. Decide.

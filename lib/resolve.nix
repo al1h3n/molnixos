@@ -1,7 +1,7 @@
 # resolve.nix - decides, for ONE host, which apps are installed and from where.
 #
-# This is a plain function (no NixOS/Home Manager module system), so it is
-# cheap to test: tests/unit.nix calls it with fake hosts and checks the answer.
+# This is plain function (no NixOS/Home Manager module system), so it is
+# cheap to test: tests/unit.nix calls it with fake hosts and checks answer.
 #
 # Input:
 #   host     - an attrset from hosts/<name>/default.nix
@@ -50,7 +50,7 @@ let
 
   isEmpty = v: v == [ ] || v == { } || v == null;
 
-  # Which registry field holds the system-level module for each OS.
+  # Which registry field holds system-level module for each OS.
   systemKind = {
     nixos = "nixos";
     darwin = "darwin";
@@ -79,7 +79,7 @@ let
       nativePkgs = lib.filterAttrs (k: v: lib.elem k keys && !isEmpty v) (e.native or { });
       nativeOk = nativePkgs != { };
 
-      # What the host would like, before checking what is possible.
+      # What host would like, before checking what is possible.
       wanted =
         if overrides ? ${name} then
           overrides.${name}
@@ -103,10 +103,10 @@ let
           "native"
         else if wanted == "nix" && nixOk then
           "nix"
-        # The no-nix preset cannot fall back to nixpkgs.
+        # No-nix preset cannot fall back to nixpkgs.
         else if preset == "native" then
           "skip"
-        # Wanted one source but only the other exists: use what exists.
+        # Wanted one source but only other exists: use what exists.
         else if nixOk then
           "nix"
         else if nativeOk then
@@ -128,7 +128,7 @@ let
       inherit name source reason;
       unsupported = !supported;
       file = e.file or null;
-      # Only the kind of system module this OS can use.
+      # Only kind of system module this OS can use.
       system = lib.genAttrs [ "nixos" "darwin" "systemManager" ] (
         k: if k == systemKind.${os} then lib.toList (e.${k} or [ ]) else [ ]
       );

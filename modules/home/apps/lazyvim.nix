@@ -9,19 +9,10 @@ let
     installRuntimeDependencies = true;
   };
 
-  # Supports everything in LazyExtras.
-  #
-  # VSCodium is the IDE here, nvim edits configs - so only the extras that are
-  # actually worth a closure stay on. Each entry pulls its whole toolchain into
-  # the nvim wrapper's PATH (lang.go alone adds go + delve + golangci-lint +
-  # gomodifytags + impl), and with no Go/Rust/C++/Python project anywhere in
-  # $HOME that is pure weight. Uncomment one to get its LSP back in nvim.
-  #
-  # lang.nix is free: lazyvim-nix has no entry for it, so it installs nothing
-  # and relies on nixd/nixpkgs-fmt from the user profile (home/dots/lsp/nix.nix).
-  #
-  # Note: lang.cmake is what put python3 on the nvim wrapper's PATH, not
-  # lang.python. Harmless to drop, python3 stays in environment.systemPackages.
+  # Any LazyExtras lang works. VSCodium = IDE, nvim = configs: each extra pulls
+  # whole toolchain into nvim PATH (lang.go: go, delve, golangci-lint...), so
+  # only cheap ones on. Uncomment to get LSP back.
+  # lang.nix installs nothing (uses nixd/nixpkgs-fmt from apps/lsp/nix.nix).
   langList = [
     "nix"
     "json"

@@ -1,8 +1,8 @@
-# system-manager - the system-level part of MolniOS on Arch and Debian.
+# system-manager - system-level part of MolniOS on Arch and Debian.
 #
 # github.com/numtide/system-manager applies NixOS-style config on another
 # distro, but only for /etc files and systemd units. Packages that need more
-# (drivers, PAM, setuid, kernel modules) stay with pacman/apt - see the
+# (drivers, PAM, setuid, kernel modules) stay with pacman/apt - see
 # `native` lists in modules/home/registry.nix.
 #
 # Apply:  nix run github:numtide/system-manager -- switch --flake <flake> --sudo
@@ -17,7 +17,7 @@ let
   };
 in
 {
-  # /etc/nix/nix.conf: flakes + the same binary caches as NixOS.
+  # /etc/nix/nix.conf: flakes + same binary caches as NixOS.
   nix = {
     enable = true;
     settings = {

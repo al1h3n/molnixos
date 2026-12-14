@@ -21,7 +21,7 @@
   };
   services.blueman.enable = true;
 
-  # Wi-Fi. (The iwd backend never starts wpa_supplicant, nothing to disable.)
+  # Wi-Fi. (iwd backend never starts wpa_supplicant, nothing to disable.)
   hardware.wirelessRegulatoryDatabase = true;
   networking.networkmanager = {
     enable = true;

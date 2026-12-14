@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # gitify-lock.sh <flake.lock> - rewrite every github: node to the same commit
-# fetched with plain git (same narHash, so nix still verifies the content).
+# fetched with plain git (same narHash, so nix still verifies content).
 # Only for sandboxes/CI that block GitHub tarball downloads but allow git.
 set -euo pipefail
 tmp=$(mktemp)

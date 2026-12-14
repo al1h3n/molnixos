@@ -1,4 +1,4 @@
-# example-arch - template for an Arch Linux machine.
+# example-arch - template for Arch Linux machine.
 #
 # The installer copies this folder to hosts/<your hostname>/, fills in
 # `system` and `users = [ "<your login>" ];`. It builds:

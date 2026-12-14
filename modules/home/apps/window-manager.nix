@@ -1,6 +1,6 @@
 { inputs, pkgs, molni, ... }: {
   # SwayNC and wlogout import Noctalia's GTK colours by absolute path, so their
-  # colors/noctalia.css is rendered from noctalia.css.in into the dotfiles
+  # colors/noctalia.css is rendered from noctalia.css.in into dotfiles
   # checkout (git-ignored there), with @HOME@ = this user's home.
   molni.templates = {
     "${molni.shared}/config/swaync/colors/noctalia.css" = "config/swaync/colors/noctalia.css.in";

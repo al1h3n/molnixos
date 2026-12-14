@@ -1,11 +1,11 @@
 # home.nix (Home Manager)
 { config, lib, variables, molni, ... }: {
-  # Ensure yazi's opener uses an ImageMagick-backed viewer for image/* types.
+  # Ensure yazi's opener uses ImageMagick-backed viewer for image/* types.
   # This opens all image/* in gThumb; falls back to feh for lighter usage.
   xdg.mimeApps = lib.mkIf molni.isLinux {
     enable = true;
     defaultApplications = let
-      # Generate the set from the same MIME_MAP used above — or just use a wildcard approach.
+      # Generate set from same MIME_MAP used above — or use wildcard approach.
       imageMimes = [
         "image/jp2" "image/jpx" "image/jpm" "image/jxl"
         "image/avif" "image/heic" "image/heif"

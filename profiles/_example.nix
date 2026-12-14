@@ -14,10 +14,10 @@
   darwinModules = [ ]; # macOS hosts only
   systemModules = [ ]; # Arch/Debian (system-manager) only
 
-  # Different dotfiles: another repo, or another folder for the checkout.
+  # Different dotfiles: another repo, or another folder for checkout.
   # dotfiles = { repo = "someone/their-dotfiles"; path = "/home/me/dots"; };
 
-  # Different config file for one app (relative to the dotfiles checkout).
+  # Different config file for one app (relative to dotfiles checkout).
   # links = { ".config/kitty/kitty.conf" = "config/kitty/minimal.conf"; };
 
   # Package source per app: "nix", "native" or "skip".

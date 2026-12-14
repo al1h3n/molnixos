@@ -1,12 +1,12 @@
 # unit.nix - tests for lib/resolve.nix. Run with `nix flake check`, or quickly:
 #   nix eval --raw --impure --expr 'import ./tests/unit.nix { lib = (import <nixpkgs> {}).lib; }'
-# Returns a summary string when every test passes, and fails evaluation with a
-# list of the broken tests otherwise.
+# Returns summary string when every test passes, and fails evaluation with
+# list of broken tests otherwise.
 { lib, resolve ? import ../lib/resolve.nix { inherit lib; } }:
 let
   registry = import ../modules/home/registry.nix;
   stack = import ../lib/profiles.nix { inherit lib; };
-  # Fake profile set for the stacking tests.
+  # Fake profile set for stacking tests.
   P = {
     a = { apps = [ "x" ]; preset = "nix"; sources.x = "nix"; };
     b = { profiles = [ "a" ]; apps = [ "y" ]; preset = "hybrid"; links.".l" = "b"; };
@@ -19,7 +19,7 @@ let
   host = os: extra: { hostname = "test-${os}"; inherit os; apps = [ ]; } // extra;
   run = os: extra: resolve { host = host os extra; inherit registry; };
 
-  # A tiny fake registry for edge cases the real one may stop covering.
+  # Tiny fake registry for edge cases real one may stop covering.
   fake = {
     both = { on = [ "linux" ]; native = { pacman = [ "both-pkg" ]; apk = [ "both-apk" ]; }; };
     nixonly = { on = [ "linux" ]; };
@@ -33,7 +33,7 @@ let
   runFake = os: extra: resolve { host = host os extra; registry = fake; };
 
   tests = {
-    # NixOS: always nixpkgs, never a native list.
+    # NixOS: always nixpkgs, never native list.
     nixosAllNix = {
       expr = (run "nixos" { apps = [ "hyprland" "kitty" "fish" ]; }).source;
       expected = { hyprland = "nix"; kitty = "nix"; fish = "nix"; };

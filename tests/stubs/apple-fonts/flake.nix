@@ -1,5 +1,5 @@
 # Test stub for github:Lyndeno/apple-fonts.nix: same attribute names, empty
-# packages. The real input downloads Apple's .dmg files *while evaluating*,
+# packages. real input downloads Apple's .dmg files *while evaluating*,
 # which needs network access to Apple's CDN; tests only need the names.
 {
   outputs = { self }:

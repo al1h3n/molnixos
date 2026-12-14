@@ -1,6 +1,6 @@
 # macOS (nix-darwin) modules shared by every darwin host.
-# Ported from the maconlyos repo, with its evaluation errors fixed
-# (see docs/PLAN.md, "Bugs found").
+# Ported from maconlyos repo, with its evaluation errors fixed
+# (bug history: commit messages).
 { ... }: {
   imports = [
     ./defaults.nix

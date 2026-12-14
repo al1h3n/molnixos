@@ -2,7 +2,7 @@
 { pkgs, ... }: {
   environment.systemPackages = [ pkgs.polkit_gnome ];
 
-  # polkit-gnome agent as a systemd user service (runs for all users)
+  # polkit-gnome agent as systemd user service (runs for all users)
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "polkit-gnome-authentication-agent-1";
     wantedBy = [ "graphical-session.target" ];

@@ -4,7 +4,7 @@
 let
   sweeper = pkgs.writeShellApplication {
     name = "sweeper";
-    # systemd units get a minimal PATH. The script skips tools it cannot find,
+    # systemd units get minimal PATH. script skips tools it cannot find,
     # so anything left out here is silently not cleaned.
     runtimeInputs = with pkgs; [
       coreutils # du, cut, rm, sync, truncate, basename
@@ -17,10 +17,10 @@ let
   };
 in {
   environment.systemPackages = [ sweeper ];
-  # Runs as root, so the script never needs to re-exec via sudo (a user unit has
-  # no TTY and would stall on the password prompt).
+  # Runs as root, so script never needs to re-exec via sudo (user unit has
+  # no TTY and would stall on password prompt).
   #
-  # Deliberately not wantedBy any target: only the timer starts it. Otherwise
+  # Deliberately not wantedBy any target: only timer starts it. Otherwise
   # `nixos-rebuild switch` would start it too, and a failed sweep would fail the
   # whole switch.
   systemd.services.sweeper = {

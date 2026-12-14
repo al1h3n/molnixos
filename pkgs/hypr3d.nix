@@ -1,4 +1,4 @@
-# Build against the same Hyprland headers and libraries as the compositor.
+# Build against same Hyprland headers and libraries as compositor.
 { lib, mkHyprlandPlugin, src, cmake, hyprland }:
 
 mkHyprlandPlugin {

@@ -4,7 +4,7 @@
 #   nix run .#export-fallback -- . --offline  (extra args go to `nix eval`)
 #
 # For every non-NixOS host it evaluates the host with preset = "native" and
-# writes plain text files, so a machine WITHOUT nix can still get MolniOS:
+# writes plain text files, so machine WITHOUT nix can still get MolniOS:
 #   native-<pacman|aur|apt|apk|brew|cask>.txt   one package per line
 #   services-<systemd|openrc>.txt               one unit/service per line
 #   links.tsv                                   "<target in $HOME>\t<source in molnios-shared>"

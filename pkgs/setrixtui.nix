@@ -1,8 +1,8 @@
-# Setrixtui - falling-sand Tetris in the terminal (github:Mjoyufull/Setrixtui).
+# Setrixtui - falling-sand Tetris in terminal (github:Mjoyufull/Setrixtui).
 #
-# Built here with nixpkgs' own Rust toolchain instead of the project's flake:
+# Built here with nixpkgs' own Rust toolchain instead of project's flake:
 # that flake goes through naersk + rust-overlay (+ fenix) on nixpkgs master,
-# three extra inputs that broke the build on their own schedule. This needs
+# three extra inputs that broke build on their own schedule. This needs
 # only rustc >= 1.90 (edition 2024) and the crate's Cargo.lock.
 # Update: `nix flake update setrixtui`.
 { lib, rustPlatform, src }:

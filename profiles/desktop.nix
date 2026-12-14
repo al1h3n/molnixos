@@ -1,5 +1,5 @@
-# desktop - the shared Wayland desktop (any compositor): theme, bar, launcher,
-# file manager, terminal. Used by the hyprland and niri profiles.
+# desktop - shared Wayland desktop (any compositor): theme, bar, launcher,
+# file manager, terminal. Used by hyprland and niri profiles.
 {
   apps = [
     "cursor" "ui" "icons" "icons-papirus" "theming" "xdg" "associations"

@@ -1,4 +1,4 @@
-# niri - niri desktop (on NixOS also programs.niri, via the registry).
+# niri - niri desktop (on NixOS also programs.niri, via registry).
 {
   profiles = [ "desktop" ];
   apps = [ "niri" ];

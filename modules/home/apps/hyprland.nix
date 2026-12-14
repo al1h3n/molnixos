@@ -1,5 +1,5 @@
 # User-wide hyprland module.
-# On Arch/Alpine the compositor comes from pacman/apk (registry: prefer), and
+# On Arch/Alpine compositor comes from pacman/apk (registry: prefer), and
 # Home Manager only writes the config: package = null.
 { pkgs, lib, variables, molni, ... }:
 let
@@ -10,10 +10,10 @@ in {
     enable = true;
     package = if fromNix then pkgs.hyprland else null;
     portalPackage = if fromNix then pkgs.xdg-desktop-portal-hyprland else null;
-    # Keeps graphical-session.target active, as required by the capture portal.
+    # Keeps graphical-session.target active, as required by capture portal.
     systemd.enable = molni.hasSystemd;
     configType = "lua";
-    # Let Home Manager generate session hooks while loading the live shared config.
+    # Let Home Manager generate session hooks while loading live shared config.
     extraConfig = ''
       dofile(${builtins.toJSON variables.hyprland})
     '';
@@ -29,8 +29,8 @@ in {
     hyprmod
     hyprmoncfg
   ] ++ lib.optionals fromNix [
-    # Plugins must be built against the exact Hyprland that loads them, so
-    # they only work with the nixpkgs Hyprland.
+    # Plugins must be built against exact Hyprland that loads them, so
+    # they only work with nixpkgs Hyprland.
     hyprglass
     hypr3d # Loaded by the shared Lua config from the Home Manager profile.
     # Config autocompletion - lua-language-server

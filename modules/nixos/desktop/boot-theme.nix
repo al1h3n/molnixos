@@ -6,16 +6,16 @@ let
   activeTheme = "abstract_ring";
   # ────────────────────────────────────────────────────────────────────────
 
-  # Each theme carries its own pack folder and its own source hash, because the
-  # checkout is sparse: adi1090x/plymouth-themes is 287 MB and a single theme is
-  # 0.6-3.7 MB, so pulling the whole repo to copy one directory wasted ~280 MB
+  # Each theme carries its own pack folder and its own source hash, because
+  # checkout is sparse: adi1090x/plymouth-themes is 287 MB and single theme is
+  # 0.6-3.7 MB, so pulling whole repo to copy one directory wasted ~280 MB
   # of download and store on every fresh build.
   #
   # `shallow = true` was removed: current nixpkgs fetchgit no longer accepts it
   # (`error: function 'anonymous lambda' called with unexpected argument
   # 'shallow'`), so this file did not even evaluate.
   #
-  # After changing rev or path, rebuild with lib.fakeHash to get the new hash.
+  # After changing rev or path, rebuild with lib.fakeHash to get new hash.
   themes = {
     abstract_ring = {
       path = "pack_1/abstract_ring";
@@ -57,8 +57,8 @@ let
     '';
   };
 in {
-  # The systemd initrd Plymouth needs is the only initrd since 27.05, so
-  # boot.initrd.systemd.enable is gone (setting it is now an error).
+  # Systemd initrd Plymouth needs is only initrd since 27.05, so
+  # boot.initrd.systemd.enable is gone (setting it is now error).
   boot.plymouth = {
     enable = true;
     theme = activeTheme;

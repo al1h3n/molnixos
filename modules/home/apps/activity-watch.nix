@@ -1,10 +1,7 @@
 { pkgs, lib, ... }:
 {
-  # aw-server (rust) only. The HM module's `watchers` option is deliberately
-  # unused: it writes settings to $XDG_CONFIG_HOME/activitywatch/<name>/ and
-  # orders the unit after default.target. awatcher reads
-  # $XDG_CONFIG_HOME/awatcher/config.toml and needs a live compositor, so the
-  # generated unit silently exits 0 at boot before Wayland is up.
+  # aw-server (rust) only. HM `watchers` unused: wrong config dir for awatcher,
+  # unit ordered after default.target -> exits 0 at boot before Wayland is up.
   services.activitywatch.enable = true;
 
   # Window + AFK watcher for Wayland. Settings go through CLI flags.
@@ -25,7 +22,7 @@
 
   # Optional tray icon. Not required: aw-server and awatcher run on their own,
   # the web UI is at http://localhost:5600 and the browser extension talks to
-  # aw-server directly. Uncomment both blocks to get the systray entry back.
+  # aw-server directly. Uncomment both blocks to get systray entry back.
   #
   # xdg.configFile."activitywatch/aw-qt/aw-qt.toml".text = ''
   #   [autostart]

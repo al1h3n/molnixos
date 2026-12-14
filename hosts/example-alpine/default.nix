@@ -1,4 +1,4 @@
-# example-alpine - template for an Alpine Linux machine.
+# example-alpine - template for Alpine Linux machine.
 #
 # Alpine has no systemd (OpenRC) and uses musl, so:
 #   - only Home Manager runs here (system-manager needs systemd);

@@ -1,10 +1,10 @@
 { lib, pkgs, config, molni, ... }:
 let
   # Agents the skills are linked into. At least two are required: the `skills` CLI
-  # only picks symlink mode - and so only writes the canonical
-  # ~/.agents/skills store - when the targets resolve to more than one skills
+  # only picks symlink mode - and so only writes canonical
+  # ~/.agents/skills store - when targets resolve to more than one skills
   # directory. With claude-code alone it switches to copy mode straight into
-  # ~/.claude/skills and never populates the store, which is the only place
+  # ~/.claude/skills and never populates store, which is only place
   # opencode reads from. Antigravity reads its linked skills from
   # ~/.gemini/antigravity/skills.
   agents = [ "claude-code" "opencode" ]; # antigravity still points to old IDE so run:
@@ -21,7 +21,7 @@ let
   skillsStore = ''$HOME/.agents/skills'';
 
   # Every entry names its skills explicitly, as `skill` or `skills`, either a
-  # bare string or a list.
+  # bare string or list.
   skillNames = entry:
     let names = entry.skills or entry.skill; in
     if builtins.isList names then names else [ names ];
@@ -39,7 +39,7 @@ let
     { repo = "https://github.com/anthropics/skills/tree/main/skills/frontend-design"; skill = "frontend-design"; }
     { repo = "addyosmani/web-quality-skills"; skill = "best-practices"; }
     { repo = "addyosmani/agent-skills"; skill = "ci-cd-and-automation"; }
-    # Direct paths for skills outside the CLI's default discovery depth.
+    # Direct paths for skills outside CLI's default discovery depth.
     { repo = "https://github.com/jwynia/agent-skills/tree/main/skills/tech/development/tooling/electron-best-practices"; skill = "electron-best-practices"; }
     # `partme-ai/full-stack-skills` no longer ships a SKILL.md. The skills
     # moved to dedicated repos under the `full-stack-skills` org.
@@ -52,7 +52,7 @@ let
       skills = [
         "ask-matt"
         "diagnosing-bugs"
-        # Shared implementations used by the wrapper skills below.
+        # Shared implementations used by wrapper skills below.
         "grilling"
         "domain-modeling"
         "codebase-design"
@@ -73,7 +73,7 @@ let
     # Personas & Agent Modes
     { repo = "juliusbrussee/caveman"; skill = "caveman"; }
     # `godmode` lives under `optional-skills/`, which the CLI does not
-    # auto-scan, so it needs a tree URL pointing straight at the skill dir.
+    # auto-scan, so it needs tree URL pointing straight at skill dir.
     { repo = "https://github.com/NousResearch/hermes-agent/tree/main/optional-skills/security/godmode"; skill = "godmode"; }
     { repo = "axelfreeman/marketing-mindset"; skill = "marketing-mindset"; }
     { repo = "dietrichgebert/ponytail"; skill = "ponytail"; }
@@ -98,8 +98,8 @@ let
     + lib.concatMapStrings (a: " --agent ${lib.escapeShellArg a}") agents
     + " --yes";
 
-  # One shell block per manifest entry. Each block is a no-op once its
-  # skills exist on disk, so a retry after a partial failure only touches
+  # One shell block per manifest entry. Each block is no-op once its
+  # skills exist on disk, so retry after partial failure only touches
   # what is still missing and a steady-state run spawns no `bunx` at all.
   # Any failure sets `failed=1`.
   installSkill = entry: ''
@@ -115,8 +115,8 @@ let
     text = ''
       failed=0
 
-      # Dropping an entry from the manifest has to actually uninstall it,
-      # otherwise the manifest can only ever grow.
+      # Dropping entry from manifest has to uninstall it,
+      # otherwise manifest can only ever grow.
       keep=(${lib.concatStringsSep " " (map lib.escapeShellArg allSkillNames)})
       for dir in "${skillsStore}"/*/; do
         [ -d "$dir" ] || continue
@@ -126,7 +126,7 @@ let
           rm -rf "$dir"
         fi
       done
-      # Sweep the agent links the removals above left dangling.
+      # Sweep agent links removals above left dangling.
       find "$HOME/.claude/skills" -maxdepth 1 -xtype l -delete 2>/dev/null || true
 
       ${lib.concatMapStringsSep "\n" installSkill skills}
@@ -140,11 +140,11 @@ let
     '';
   };
 in {
-  # Off the activation / boot critical path: a oneshot fired 2 min after
-  # login and retried hourly. Gated by the manifest hash, so steady-state
-  # runs are an instant no-op with no network access. A failed run (no
-  # network yet, transient clone error) leaves the hash unwritten and is
-  # retried on the next hourly tick.
+  # Off activation / boot critical path: oneshot fired 2 min after
+  # login and retried hourly. Gated by manifest hash, so steady-state
+  # runs are instant no-op with no network access. failed run (no
+  # network yet, transient clone error) leaves hash unwritten and is
+  # retried on next hourly tick.
   systemd.user.services.agent-skills-sync = lib.mkIf molni.hasSystemd {
     Unit.Description = "Sync agent skills from the vibecoding manifest";
     Service = {
@@ -170,6 +170,8 @@ in {
         permission = {
           "*" = "allow";
         };
+        # opencode.json key is `plugin` (HM has no `plugins` option); npm name, fetched by opencode.
+        plugin = [ "opencode-claude-auth@latest" ];
       };
     };
     claude-code = {

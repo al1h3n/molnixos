@@ -1,4 +1,4 @@
-# ManiacPC - MacBook (was the separate maconlyos repo).
+# ManiacPC - MacBook (was separate maconlyos repo).
 {
   os = "darwin";
   system = "aarch64-darwin"; # Nixpkgs 26.05 was the last release for x86_64-darwin.

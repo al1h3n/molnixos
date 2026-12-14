@@ -1,6 +1,6 @@
-# profiles.nix - stack profiles, a host and a user into one plain attrset.
+# profiles.nix - stack profiles, host and user into one plain attrset.
 #
-# A *profile* is a reusable bundle, e.g. profiles/gaming.nix:
+# *profile* is reusable bundle, e.g. profiles/gaming.nix:
 #   {
 #     profiles = [ "desktop" ];              # other profiles it builds on
 #     apps = [ "steam" "gamemode" ];         # registry apps (modules/home/registry.nix)
@@ -15,8 +15,8 @@
 #     preset = "hybrid";                     # any other field: last one wins
 #   }
 # A profile can be referenced by name ("gaming" = profiles/gaming.nix), by path
-# (./my-profile.nix, for profiles that live next to a host or user), or written
-# inline as an attrset.
+# (./my-profile.nix, for profiles that live next to host or user), or written
+# inline as attrset.
 { lib }:
 let
   # Lists are concatenated, attrsets merged, everything else: last one wins.

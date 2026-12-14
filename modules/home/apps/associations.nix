@@ -1,7 +1,7 @@
 { pkgs, lib, ... }: {
   home.packages = with pkgs; [ # For file previews.
     yazi # With RAR extraction (overlay in lib/default.nix).
-    ffmpeg-full # Video
+    ffmpeg # Video thumbnails (default build: enough codecs for previews)
     p7zip # Archives
     jq # .json (not .jsonc)
     poppler-utils # PDF
@@ -23,13 +23,13 @@
       #      line. Nothing was ever set as the default for image/jpeg.
       #   2. geeqie.desktop does not exist; the file is org.geeqie.Geeqie.desktop.
       #
-      # With no default, GIO falls back to whoever claims the type in
+      # With no default, GIO falls back to whoever claims type in
       # mimeinfo.cache - and eight apps claim image/jpeg here (feh, gimp,
-      # krita x2, nsxiv, geeqie, zathura, satty). Whichever the cache happens to
-      # list first wins, and that order changes whenever a package does. That is
+      # krita x2, nsxiv, geeqie, zathura, satty). Whichever cache happens to
+      # list first wins, and that order changes whenever package does. That is
       # the "sometimes feh opens, sometimes it doesn't".
       #
-      # Explicit types only. feh for what feh decodes, geeqie for the RAW and
+      # Explicit types only. feh for what feh decodes, geeqie for RAW and
       # HDR formats it does not.
     } // lib.genAttrs [
       "image/bmp"

@@ -1,5 +1,5 @@
 # Evaluate every host on every push: catches missing options, packages that do
-# not exist on a platform and broken paths before they reach a real machine.
+# not exist on platform and broken paths before they reach real machine.
 # Nothing is built, so it takes minutes, not hours.
 name: check
 on:

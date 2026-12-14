@@ -22,7 +22,7 @@
 
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 
-  # macOS-only apps. Cross-platform apps come from the registry instead.
+  # macOS-only apps. Cross-platform apps come from registry instead.
   homebrew = {
     casks = [
       # Utilities

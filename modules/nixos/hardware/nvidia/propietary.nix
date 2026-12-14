@@ -1,5 +1,5 @@
 # wiki.nixos.org/wiki/NVIDIA
-# Only what differs from the NixOS module's defaults. Already done by it:
+# Only what differs from NixOS module's defaults. Already done by it:
 # nouveau blacklisted, modesetting (driver >= 535), nvidia-settings, the VA-API
 # driver (hardware.nvidia.videoAcceleration), the `stable` driver branch.
 { ... }: {
@@ -12,7 +12,7 @@
     # Keeps VRAM across sleep/hibernate (no corruption after waking up).
     # With driver >= 595 and open modules it uses kernel suspend notifiers.
     powerManagement.enable = true;
-    # The VRAM copy goes to a disk folder, never to a RAM-backed /tmp.
+    # VRAM copy goes to disk folder, never to RAM-backed /tmp.
     moduleParams.nvidia.NVreg_TemporaryFilePath = "/var/tmp";
 
     # Driver branch: "stable" (default), "production", "new_feature", "beta",

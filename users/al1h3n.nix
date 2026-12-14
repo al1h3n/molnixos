@@ -2,9 +2,9 @@
 # name is written nowhere else: hosts include every user in users/ unless they
 # list `users = [ ... ]` themselves.
 #
-# Everything here follows the person to every machine (NixOS, macOS, Arch...).
+# Everything here follows person to every machine (NixOS, macOS, Arch...).
 # Machine-specific things (hardware, desktop) belong in hosts/<name>/ instead.
-# Apps a machine cannot run are skipped there quietly (e.g. Hyprland on macOS).
+# Apps machine cannot run are skipped there quietly (e.g. Hyprland on macOS).
 {
   description = "MolniOS owner";
 
@@ -15,7 +15,7 @@
     "study" "art" "social" "fun" "security" "utilities"
   ];
 
-  # Single apps on top of the profiles (modules/home/registry.nix).
+  # Single apps on top of profiles (modules/home/registry.nix).
   apps = [
     "librewolf"
     "walker" "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)

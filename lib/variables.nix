@@ -4,7 +4,7 @@
 # them all, v2 still passes `variables` to every module, built from the host's
 # facts here. New code should prefer `molni.*` (see lib/default.nix).
 #
-# Two kinds of paths, and the difference matters:
+# Two kinds of paths, and difference matters:
 #   LIVE  - "${shared}/..."  a plain string pointing into the molnios-shared
 #           checkout on disk. Used for out-of-store symlinks and for scripts
 #           that run later. Edit the file, see the change - no rebuild.

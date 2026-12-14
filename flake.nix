@@ -8,12 +8,12 @@
 #          -> homeConfigurations."<user>@<host>"         home-manager switch --flake .
 #   arch, debian
 #          -> systemConfigs.<host>                       system-manager switch --flake . --sudo
-# All commands pick the right host from the machine's hostname by themselves.
+# All commands pick right host from machine's hostname by themselves.
 {
   description = "MolnixOS - declarative MolniOS for NixOS, macOS, Arch, Debian and Alpine";
 
   inputs = {
-    # Follow the latest channel revision, promoted after Hydra build checks.
+    # Follow latest channel revision, promoted after Hydra build checks.
     nixpkgs.url = "nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -21,7 +21,7 @@
     };
 
     # ── v2: other operating systems ──────────────────────────────────────
-    # macOS system settings (was the maconlyos repo).
+    # macOS system settings (was maconlyos repo).
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -40,7 +40,7 @@
       flake = false;
     };
 
-    # CachyOS release branch, refreshed with the other inputs each day.
+    # CachyOS release branch, refreshed with other inputs each day.
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
     # NUR - Nix User Repository, for packages that aren't in nixpkgs. Similar to AUR.
@@ -54,7 +54,7 @@
     #
     # Nested follows: `inputs.nixpkgs.follows` only redirects an input's own
     # nixpkgs, not the nixpkgs its *dependencies* pull in. apple-fonts -> ci ->
-    # blueprint dragged in a separate nixpkgs of its own. Same story for the
+    # blueprint dragged in separate nixpkgs of its own. Same story for
     # rust-overlay / naersk / git-hooks chains further down.
     apple-fonts = {
       url = "github:Lyndeno/apple-fonts.nix";
@@ -106,7 +106,7 @@
       flake = false;
     };
 
-    # Eyedropper to catch a color.
+    # Eyedropper to catch color.
     ie-r = {
       url = "github:miaupaw/ie-r";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -168,7 +168,7 @@
       flake = false;
     };
 
-    # Horizon - Minecraft: Java Edition rewritten in Rust. Its launcher is the
+    # Horizon - Minecraft: Java Edition rewritten in Rust. Its launcher is
     # "horizon" app (profiles/gaming.nix, modules/home/apps/horizon.nix).
     horizon = {
       url = "github:horizon-rust/horizon";
@@ -200,7 +200,7 @@
       );
       systemConfigs = lib.mapAttrs (_: molni.mkSystem) (hostsOf [ "arch" "debian" ]);
 
-      # Plain data for the installer, e.g.
+      # Plain data for installer, e.g.
       #   nix eval --json .#lib.hosts.MolniPC.native
       lib = molni // {
         hosts = lib.mapAttrs (_: molni.hostInfo) hosts;
@@ -208,7 +208,7 @@
         fallback = lib.mapAttrs (_: molni.fallbackInfo) (hostsOf [ "darwin" "arch" "debian" "alpine" ]);
       };
 
-      # The tools the installer runs, from this flake's own pinned inputs:
+      # Tools installer runs, from this flake's own pinned inputs:
       #   nix run .#home-manager -- switch --flake .
       #   nix run .#system-manager -- switch --flake . --sudo     (Linux)
       #   sudo nix run .#darwin-rebuild -- switch --flake .       (macOS, first time)
@@ -227,7 +227,7 @@
       );
 
       # `nix run .#export-fallback` - writes fallback/<host>/{packages,links}.txt
-      # so the installer's no-nix mode needs no nix at all.
+      # so installer's no-nix mode needs no nix at all.
       apps = forSystems (pkgs: {
         export-fallback = {
           type = "app";
@@ -236,7 +236,7 @@
       });
 
       # `nix flake check` - pure unit tests of the resolver (fast, no nixpkgs
-      # build), plus a headless render test of the patched Hypr3D on Linux.
+      # build), plus headless render test of patched Hypr3D on Linux.
       checks = forSystems (
         pkgs:
         {

@@ -1,5 +1,5 @@
 # Main system-wide configuration file for MolnixOS.
-# Definitions: lambda - function without a name (literally any.nix file)
+# Definitions: lambda - function without name (literally any.nix file)
 # `variables` comes from lib/variables.nix (built from ./default.nix).
 { config, lib, pkgs, inputs, variables, ... }:
 
@@ -71,8 +71,8 @@ in {
   };
 
   # `supportedFilesystems.ntfs` only ships ntfsprogs-plus + the kernel ntfs3
-  # driver. udisks2 needs a mount.ntfs helper to fall back to when ntfs3
-  # refuses a dirty/hibernated volume, otherwise it reports
+  # driver. udisks2 needs mount.ntfs helper to fall back to when ntfs3
+  # refuses dirty/hibernated volume, otherwise it reports
   # "wrong fs type, bad option, bad superblock".
   system.fsPackages = [ pkgs.ntfs3g ];
 
@@ -168,7 +168,7 @@ in {
     # Already installed elsewhere, so not listed: curl, openssh, git, grub2
     # (grub-reboot) by NixOS itself; wget fastfetch btop duf bat eza fzf
     # ripgrep fd gum, yazi and nurl by the "cli", "yazi" and "nix-tools" apps
-    # of the base profile (Home Manager, every OS).
+    # of base profile (Home Manager, every OS).
     systemPackages = with pkgs; [
       # Main tools.
       libnotify killall ffmpegthumbnailer font-manager

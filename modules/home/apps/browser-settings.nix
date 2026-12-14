@@ -1,5 +1,5 @@
 # browser-settings.nix - about:config prefs shared by firefox.nix and
-# librewolf.nix (a plain attrset, not a module): one place to edit both.
+# librewolf.nix (plain attrset, not module): one place to edit both.
 #
 # Dropped as dead prefs (nothing reads them any more): Pocket (service shut
 # down in July 2025), Flash/NPAPI plugin crash reporting (plugins removed in
@@ -117,7 +117,7 @@
     };
   };
 
-  # MIME types the default browser opens.
+  # MIME types default browser opens.
   mimeTypes = [
     "text/html"
     "x-scheme-handler/http"

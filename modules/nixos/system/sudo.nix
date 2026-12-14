@@ -1,8 +1,8 @@
-# Passwordless sudo for a few commands (wheel group).
-# Security: NOPASSWD on nvim, systemctl and ln is effectively a passwordless
-# root shell (`sudo nvim` -> `:!sh`). See docs/PLAN.md X7 before keeping them.
-# Removed: a second nixos-rebuild entry, nix-channel (flakes, no channels) and
-# home-manager (it is a NixOS module here, there is no home-manager binary).
+# Passwordless sudo for few commands (wheel group).
+# Security: NOPASSWD on nvim, systemctl and ln is effectively passwordless
+# root shell (`sudo nvim` -> `:!sh`). Open decision (TODO.md).
+# Removed: second nixos-rebuild entry, nix-channel (flakes, no channels) and
+# home-manager (it is NixOS module here, there is no home-manager binary).
 { pkgs, ... }: {
   security.sudo = {
     enable = true;

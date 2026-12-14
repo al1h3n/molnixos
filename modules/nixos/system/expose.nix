@@ -1,4 +1,4 @@
-# Tailscale connects peers without exposing Sunshine to the public internet.
+# Tailscale connects peers without exposing Sunshine to public internet.
 { ... }: {
   services.tailscale = {
     enable = true;

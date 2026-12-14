@@ -1,6 +1,6 @@
 # dns-encryption.nix - Quad9 through systemd-resolved with DNSSEC and DNS-over-TLS.
 # Use it instead of ../dns.nix. `#dns.quad9.net` is the name the TLS
-# certificate is checked against (without it, DoT cannot verify the server).
+# certificate is checked against (without it, DoT cannot verify server).
 { ... }:
 let
   quad9 = import ../dns-servers.nix;

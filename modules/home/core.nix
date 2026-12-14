@@ -25,7 +25,7 @@ let
   inHome = t: if lib.hasPrefix "/" t then t else "${molni.host.home}/${t}";
 
   # Placeholder -> value, used by molni.templates (and by the installer's
-  # no-nix mode with the same names).
+  # no-nix mode with same names).
   placeholders = {
     "@HOME@" = molni.host.home;
     "@USER@" = molni.host.user;
@@ -89,13 +89,13 @@ in
 
       packages = [ molniosCmd ] ++ lib.concatMap (name: (molni.registry.${name}.pkgs or (_: [ ])) pkgs) nixApps;
 
-      # force: the v1 installer created some of these as plain symlinks.
+      # force: v1 installer created some of these as plain symlinks.
       file = lib.mapAttrs (_: src: {
         source = config.lib.file.mkOutOfStoreSymlink (absolute src);
         force = true;
       }) config.molni.links;
 
-      # Read by the dotfiles and scripts in molnios-shared.
+      # Read by dotfiles and scripts in molnios-shared.
       sessionVariables = rec {
         MOLNIOS_DIR = molni.host.lshared; # ~/.local/share/molnios (config, scripts, images, sfx links)
         MOLNIOS_CONFIG = "${molni.shared}/config"; # the dotfiles' config/ folder
@@ -115,8 +115,8 @@ in
       // lib.mapAttrs (_: lib.mkForce) molni.host.links;
     molni.templates = lib.mapAttrs (_: lib.mkForce) molni.host.templates;
 
-    # Render templates after Home Manager linked its files (an old symlink at
-    # the target, from before it was a template, is gone by then).
+    # Render templates after Home Manager linked its files (old symlink at
+    # target, from before it was template, is gone by then).
     home.activation.molniTemplates = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       molni_render() { # <template> <target>
         if [ ! -f "$1" ]; then
@@ -149,7 +149,7 @@ in
     # Its driver links are made by a systemd-tmpfiles rule; Alpine runs OpenRC.
     targets.genericLinux.gpu.enable = lib.mkIf (molni.os == "alpine") false;
 
-    # Apps this OS never has (Hyprland on macOS...) are skipped quietly: a
+    # Apps this OS never has (Hyprland on macOS...) are skipped quietly:
     # profile shared by all machines would otherwise warn on every switch.
     warnings = map (s: "molni: app '${s.name}' skipped - ${s.reason}.") (
       lib.filter (s: !s.unsupported) r.skipped

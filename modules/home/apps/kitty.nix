@@ -6,9 +6,9 @@
   home.packages = lib.optionals molni.isLinux [ pkgs.inotify-tools ];
 
   # Pushes Noctalia's regenerated kitty theme into every open kitty window
-  # live, instead of colors only updating on the next manual reload/restart.
-  # See scripts/colors/noctalia-live-colors.sh for why a plain file watch
-  # isn't enough (Noctalia atomically replaces the theme file).
+  # live, instead of colors only updating on next manual reload/restart.
+  # See scripts/colors/noctalia-live-colors.sh for why plain file watch
+  # isn't enough (Noctalia atomically replaces theme file).
   systemd.user.services.noctalia-live-colors = lib.mkIf molni.hasSystemd {
     Unit = {
       Description = "Push Noctalia's kitty theme into running kitty windows live";

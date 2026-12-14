@@ -5,19 +5,19 @@
 #   ~/.config/gtk-3.0/noctalia.css   imported by gtk.css below
 #   ~/.config/gtk-4.0/noctalia.css   imported by gtk.css below
 #   ~/.config/qt{5,6}ct/colors/noctalia.conf   selected by color_scheme_path
-# The base widget theme stays declarative: change variables.theme_gtk / the
-# qt6ct GUI, the palette follows the wallpaper on its own.
+# Base widget theme stays declarative: change variables.theme_gtk /
+# qt6ct GUI, palette follows wallpaper on its own.
 { config, lib, pkgs, variables, ... }:
 let
-  # qt5ct and qt6ct are GUI configurators. Their config file has to stay a
-  # writable regular file, otherwise every change made in the GUI is silently
-  # discarded and the Noctalia palette can never be selected. So it is seeded
-  # once instead of being a read-only store symlink.
+  # qt5ct and qt6ct are GUI configurators. Their config file has to stay
+  # writable regular file, otherwise every change made in GUI is silently
+  # discarded and Noctalia palette can never be selected. So it is seeded
+  # once instead of being read-only store symlink.
   #
   # style=Fusion on purpose: Adwaita-Dark and Kvantum hardcode their own
   # colours and ignore custom_palette, so Noctalia's palette would not show up.
-  # Switch it in the qt6ct GUI if you prefer a fixed style over live colours.
-  # Icons and fonts follow the icons*.nix / fonts.nix modules, so Qt apps cannot
+  # Switch it in qt6ct GUI if you prefer fixed style over live colours.
+  # Icons and fonts follow icons*.nix / fonts.nix modules, so Qt apps cannot
   # drift away from GTK apps.
   iconTheme = if config.gtk.iconTheme.name != null then config.gtk.iconTheme.name else "hicolor";
   firstFont = l: fallback: lib.head (l ++ [ fallback ]);
@@ -59,8 +59,8 @@ in {
     };
   };
 
-  # Noctalia rewrites gtk.css as a regular file when the import is missing.
-  # Drop the leftovers so checkLinkTargets does not abort on them.
+  # Noctalia rewrites gtk.css as regular file when import is missing.
+  # Drop leftovers so checkLinkTargets does not abort on them.
   home.activation.removeGtkCss = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
     rm -f "${config.xdg.configHome}/gtk-3.0/gtk.css"
     rm -f "${config.xdg.configHome}/gtk-4.0/gtk.css"

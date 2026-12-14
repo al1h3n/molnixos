@@ -1,8 +1,8 @@
 # HyprGlass - liquid glass effect plugin for Hyprland.
 #
 # Built from source against the exact pkgs.hyprland in use. A prebuilt .so
-# never loads: the plugin embeds the aquamarine/hyprutils/hyprlang/hyprcursor/
-# hyprgraphics versions it was built with and refuses to load on a mismatch,
+# never loads: plugin embeds aquamarine/hyprutils/hyprlang/hyprcursor/
+# hyprgraphics versions it was built with and refuses to load on mismatch,
 # and nixpkgs pairs Hyprland with different versions than upstream releases do.
 { lib, mkHyprlandPlugin, src, wayland-scanner }:
 

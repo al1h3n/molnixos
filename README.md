@@ -9,9 +9,6 @@ Install with [molnios-install](https://github.com/al1h3n/molnios-install):
 git clone --depth=1 https://github.com/al1h3n/molnios-install && molnios-install/molnios.sh
 ```
 
-The full design, the bugs fixed from v1 and the roadmap are in
-**[docs/PLAN.md](docs/PLAN.md)**.
-
 ## How it fits together
 
 | Path | What is inside |
@@ -59,11 +56,12 @@ A profile can add `homeModules`, `nixosModules`, `darwinModules` and
 
 ### Updating
 
-`molnios --update` (or `u` in fish/zsh) updates **everything** to the latest
-version: the installer, this repo, your dotfiles, wallpapers, all flake inputs,
-every distro package (pacman + AUR / apt / apk / Homebrew), then switches.
-`topgrade` updates the rest (flatpak, cargo, firmware...). Every install also
-takes the latest flake inputs; `--locked` keeps `flake.lock` as it is.
+CI (`.github/workflows/update-flake.yml`) bumps every flake input to newest
+daily, checks every host still evaluates, commits `flake.lock`.
+`molnios --update` (or `u` in fish/zsh) pulls installer, this repo (with that
+lock), dotfiles, wallpapers, upgrades every distro package, then switches.
+NixOS `autoUpgrade` pulls + switches daily too. `topgrade` does rest
+(flatpak, cargo, firmware...). `molnios -fu` = local `nix flake update`.
 
 ## Everyday commands
 

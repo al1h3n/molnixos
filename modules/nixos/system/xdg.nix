@@ -5,7 +5,7 @@
     config.common.default = "*";
   };
 
-  # NixOS expands these globs into every concrete MIME type, so one line covers the whole family.
+  # NixOS expands these globs into every concrete MIME type, so one line covers whole family.
   xdg.mime.defaultApplications = {
     "audio/*" = "mpv.desktop";
     "video/*" = "mpv.desktop";

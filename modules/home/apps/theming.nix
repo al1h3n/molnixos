@@ -1,5 +1,5 @@
 { config, lib, variables, ... }: {
-  # Live links: edit the theming files in the dotfiles, no rebuild.
+  # Live links: edit theming files in dotfiles, no rebuild.
   molni.links = {
     ".config/matugen/config.toml" = "config/theming/matugen.toml";
     ".config/wallust/wallust.toml" = "config/theming/wallust.toml";

@@ -2,7 +2,7 @@
 #
 # A host turns an app on by listing its name in `apps = [ ... ]`
 # (hosts/<name>/default.nix). lib/resolve.nix then reads the entry below and
-# decides where the app comes from on that host:
+# decides where app comes from on that host:
 #
 #   "nix"    - nixpkgs (declarative, same version on every OS).
 #   "native" - the distro package manager (pacman/AUR, apt, apk, Homebrew).
@@ -11,7 +11,7 @@
 #   skipped  - not possible on this OS; the reason is printed as a warning.
 #
 # The app's *configuration* (dotfiles, `file` below) is applied either way.
-# That is the point: package from wherever works, config always from MolniOS.
+# That is point: package from wherever works, config always from MolniOS.
 #
 # Fields (all optional except where noted):
 #   file     - Home Manager module with the app's settings/dotfiles.
@@ -29,7 +29,7 @@
 #              kind of host (e.g. steam -> programs.steam on NixOS).
 #
 # Families: all, linux, systemd (nixos arch debian), distro (arch debian alpine),
-# nonNixos (darwin + distro), or a single OS: nixos darwin arch debian alpine.
+# nonNixos (darwin + distro), or single OS: nixos darwin arch debian alpine.
 #
 # Native names marked `# verify` could not be checked against the distro
 # repositories when this was written. tests/verify-native.sh checks them all.
@@ -41,7 +41,7 @@ in
   # ── Shells and terminal ────────────────────────────────────────────────
   fish = {
     file = apps + "/fish.nix";
-    # A login shell from ~/.nix-profile breaks logins if nix ever breaks, and
+    # Login shell from ~/.nix-profile breaks logins if nix ever breaks, and
     # it is not in /etc/shells. Distros get the native binary; the config
     # (and plugins) still come from Home Manager.
     prefer = [ "distro" ];
@@ -60,7 +60,7 @@ in
       bat eza fzf ripgrep fd zoxide jq gum tealdeer
       zellij
     ];
-    # Only used by the no-nix preset (nix is preferred everywhere else).
+    # Only used by no-nix preset (nix is preferred everywhere else).
     native = {
       pacman = [ "curl" "wget" "git" "openssh" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" "zellij" ];
       apt = [ "curl" "wget" "git" "openssh-client" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd-find" "zoxide" "jq" "tealdeer" ]; # verify
@@ -88,12 +88,12 @@ in
   };
   lazyvim = {
     file = apps + "/lazyvim.nix";
-    # No-nix preset: plain neovim only (the LazyVim setup itself needs nix).
+    # No-nix preset: plain neovim only (LazyVim setup itself needs nix).
     native = { pacman = [ "neovim" ]; apt = [ "neovim" ]; apk = [ "neovim" ]; brew = [ "neovim" ]; };
   };
   yazi = {
     file = apps + "/yazi.nix";
-    # RAR support comes from the overlay in lib/default.nix.
+    # RAR support comes from overlay in lib/default.nix.
     pkgs = p: [ p.yazi ];
     native = { pacman = [ "yazi" ]; apk = [ "yazi" ]; brew = [ "yazi" ]; }; # apk: verify
   };
@@ -122,7 +122,7 @@ in
     on = [ "linux" ];
     gui = true;
     # Arch and Alpine ship current Hyprland; Debian's is too old for the Lua
-    # config, so Debian uses the nixpkgs build (+ Home Manager's GPU module).
+    # config, so Debian uses nixpkgs build (+ Home Manager's GPU module).
     prefer = [ "arch" "alpine" ];
     native = { pacman = [ "hyprland" "xdg-desktop-portal-hyprland" ]; apk = [ "hyprland" ]; };
   };
@@ -131,7 +131,7 @@ in
     pkgs = p: [ p.hyprlock ];
     on = [ "linux" ];
     gui = true;
-    # A nix-built screen locker cannot check passwords on other distros: PAM's
+    # Nix-built screen locker cannot check passwords on other distros: PAM's
     # unix_chkpwd helper has to be setuid root, and nix cannot install that.
     nix = [ "nixos" ];
     native = { pacman = [ "hyprlock" ]; apk = [ "hyprlock" ]; };
@@ -148,7 +148,7 @@ in
   noctalia = { file = apps + "/noctalia.nix"; on = [ "linux" ]; gui = true; native = { aur = [ "noctalia-shell" ]; }; };
   window-manager = { file = apps + "/window-manager.nix"; on = [ "linux" ]; gui = true; };
   hardware-tools = {
-    # Need udev rules / a system D-Bus service, which a user's nix profile cannot add.
+    # Need udev rules / system D-Bus service, which user's nix profile cannot add.
     on = [ "linux" ];
     nix = [ "nixos" ];
     pkgs = p: [ p.brightnessctl p.blueman ];
@@ -169,7 +169,7 @@ in
     on = [ "linux" ];
     gui = true;
     # NixOS installs Thunar system-wide (programs.thunar); other distros need
-    # gvfs for trash/mounts, which is a system service.
+    # gvfs for trash/mounts, which is system service.
     nix = [ "nixos" ];
     native = { pacman = [ "thunar" "gvfs" ]; apt = [ "thunar" "gvfs" ]; apk = [ "thunar" "gvfs" ]; };
   };
@@ -229,7 +229,7 @@ in
     nixos = nixos + "/system/virtualization.nix";
     on = [ "linux" ];
     gui = true;
-    # The GUI is useless without the libvirt daemon, which is a system service.
+    # GUI is useless without libvirt daemon, which is system service.
     prefer = [ "distro" ];
     native = {
       pacman = [ "virt-manager" "libvirt" "qemu-desktop" "dnsmasq" ];
@@ -244,8 +244,8 @@ in
   multimedia = {
     on = [ "linux" ];
     pkgs = p: with p; [
-      songrec imagemagickBig yt-dlp
-      nsxiv geeqie # gthumb uses pixbuf, not imagemagickBig
+      songrec imagemagick yt-dlp # imagemagickBig only adds Ghostscript (PS/EPS); PDFs: poppler
+      nsxiv geeqie # gthumb uses pixbuf, not imagemagick
       cliamp # Listen to a variety of sources.
       blanket # Like Elpy on Linux.
     ];
@@ -335,10 +335,10 @@ in
     native = { pacman = [ "topgrade" ]; brew = [ "topgrade" ]; };
   };
 
-  # ── System-level apps: a NixOS module on NixOS, the distro elsewhere ──
+  # ── System-level apps: NixOS module on NixOS, distro elsewhere ──
   steam = {
     on = [ "linux" "darwin" ];
-    # Needs 32-bit libs, udev rules and an FHS env: the NixOS module, or the distro.
+    # Needs 32-bit libs, udev rules and FHS env: NixOS module, or distro.
     nix = [ "nixos" ];
     nixos = nixos + "/system/gaming.nix"; # programs.steam + gamemode + mangohud
     gui = true;

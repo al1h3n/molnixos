@@ -1,20 +1,23 @@
-# Updates, schedule, maintenance and performance.
-{ config, molni, ... }:
+# Updates, schedule, maintenance, performance.
+{ pkgs, molni, ... }:
 let
-  # Writable checkout the installer cloned (hosts/<name>/default.nix: flakePath).
+  # Writable checkout installer cloned (hosts/<name>/default.nix: flakePath).
   flakePath = molni.host.flakePath;
 in {
   system.autoUpgrade = {
     enable = true;
-    # Use the writable installed checkout, not a source path in /nix/store.
+    # Local checkout, not /nix/store copy: keeps git-ignored hardware-configuration.nix.
     flake = "${flakePath}#${molni.host.hostname}";
-    upgrade = false; # --upgrade only updates channels, not flake inputs.
+    upgrade = false; # --upgrade = channels only.
     dates = "daily";
   };
 
-  # Refresh every input before building; keep flake.lock tracked in Git.
+  # No local `nix flake update`: CI (.github/workflows/update-flake.yml) commits
+  # newest flake.lock daily. Pull it as checkout owner (root git refuses
+  # user-owned repo); offline = build current lock.
   systemd.services.nixos-upgrade.preStart = ''
-    ${config.nix.package}/bin/nix flake update --flake ${flakePath}
+    ${pkgs.util-linux}/bin/runuser -u ${molni.host.user} -- \
+      ${pkgs.git}/bin/git -C ${flakePath} pull --ff-only || echo "molnixos: pull failed, using current flake.lock"
   '';
 
   nix = {
@@ -23,8 +26,8 @@ in {
       dates = "daily";
       options = "--delete-older-than 7d";
     };
-    # Hard-link identical store files on a timer instead of during every build
-    # (auto-optimise-store), which the NixOS wiki notes can slow builds down.
+    # Hard-link identical store files on timer instead of during every build
+    # (auto-optimise-store), which NixOS wiki notes can slow builds down.
     optimise.automatic = true;
     settings = {
       # max-jobs = "auto" and cores = 0 (all cores) are the NixOS defaults.
@@ -36,7 +39,7 @@ in {
         "https://hyprland.cachix.org"
         "https://noctalia.cachix.org"
         # nix-cachyos-kernel's Hydra (README/docs/binary-cache.md). Without it
-        # every kernel update compiles locally. A flake input's own nixConfig
+        # every kernel update compiles locally. flake input's own nixConfig
         # never applies to this flake, so it has to be listed here.
         "https://cache.lantian.pub/lantian"
       ];

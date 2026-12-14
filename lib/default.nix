@@ -7,7 +7,7 @@
 #
 # For every (host, user) pair the layers are stacked into one "context":
 #   host's profiles -> host file -> user's profiles -> user file
-# A context looks like the old single host file (os, user, home, apps...),
+# Context looks like old single host file (os, user, home, apps...),
 # so every module keeps reading `molni.host.<field>` as before.
 #
 #   mkNixos / mkDarwin  -> full system + Home Manager for each user
@@ -22,7 +22,7 @@ let
   registry = import ../modules/home/registry.nix;
 
   # Overlays used on every OS. They only add attributes, nothing is built
-  # unless a module actually uses one of them.
+  # unless module uses one of them.
   overlays = [
     inputs.nur.overlays.default
     (final: prev: {
@@ -50,7 +50,7 @@ let
     inputs.lazyvim.homeManagerModules.default
   ];
 
-  # The MolniOS dotfiles repo, used when a user names no other.
+  # MolniOS dotfiles repo, used when user names no other.
   defaultDotfiles = "al1h3n/molnios-shared";
 
   # ── Loading ─────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ let
       )
     );
 
-  # Every folder in hosts/ with a default.nix.
+  # Every folder in hosts/ with default.nix.
   loadDirs =
     dir:
     lib.mapAttrs (name: _: import (dir + "/${name}")) (
@@ -104,7 +104,7 @@ let
       darwinModules = [ ];
       systemModules = [ ];
       mediaPath = "${lshared}/molnios-media/wallpapers";
-      # Where the installer clones molnixos and molnios-install.
+      # Where installer clones molnixos and molnios-install.
       flakePath = "${lshared}/molnixos";
       installerPath = "${lshared}/molnios-install";
     }
@@ -119,7 +119,7 @@ let
       apps = lib.unique (merged.apps or [ ]);
     };
 
-  # A host lists its users, or gets every user in users/.
+  # Host lists its users, or gets every user in users/.
   hostUsers =
     hostFile:
     let
@@ -237,7 +237,7 @@ let
     let
       ctx = h.primary;
       # Apps whose source is "native", for every user, become Homebrew entries
-      # (next to whatever the host's darwin.nix lists itself).
+      # (next to whatever host's darwin.nix lists itself).
       natives = map (c: (mkMolni c).resolved.native) (lib.attrValues h.all);
       collect = key: lib.unique (lib.concatMap (n: n.${key} or [ ]) natives);
     in
@@ -289,8 +289,8 @@ let
     };
 
   # Plain data for the installer: `nix eval --json .#lib.hosts.<name>`.
-  # Cheap - it never evaluates nixpkgs. Packages and services are the union
-  # over all users (the distro installs them system-wide anyway).
+  # Cheap - it never evaluates nixpkgs. Packages and services are union
+  # over all users (distro installs them system-wide anyway).
   hostInfo =
     h:
     let
@@ -310,19 +310,19 @@ let
     };
 
   # The no-nix view of a host (preset = "native"): distro packages, services,
-  # and every symlink/template Home Manager would have made, for the primary
-  # user. Needs a Home Manager evaluation for the links (seconds).
+  # and every symlink/template Home Manager would have made, for primary
+  # user. Needs Home Manager evaluation for links (seconds).
   fallbackInfo =
     h:
     let
       ctx = h.primary;
-      # Packages: what the distro can provide without nix.
+      # Packages: what distro can provide without nix.
       r = (mkMolni (ctx // { preset = "native"; })).resolved;
-      # Links: from the normal context - a config link needs no nix, so apps
-      # without a distro package still get their dotfiles.
+      # Links: from normal context - config link needs no nix, so apps
+      # without distro package still get their dotfiles.
       cfg = (mkHome ctx).config;
-      # Exported for ANY user: the exporting user's paths become placeholders
-      # that the installer fills in (checkout first, it may be inside home).
+      # Exported for ANY user: exporting user's paths become placeholders
+      # that installer fills in (checkout first, it may be inside home).
       portable =
         attrs:
         lib.mapAttrs' (

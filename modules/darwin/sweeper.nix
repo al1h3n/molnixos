@@ -1,7 +1,7 @@
 # sweeper.nix - al1h3n/sweeper cleaner, run at login by launchd.
 #
-# maconlyos downloaded sweeper.sh from a raw GitHub URL with no hash on every
-# rebuild (impure, and a different repo than MolnixOS used). It now comes from
+# maconlyos downloaded sweeper.sh from raw GitHub URL with no hash on every
+# rebuild (impure, and different repo than MolnixOS used). It now comes from
 # the same pinned `sweeper` flake input as on NixOS: `nix flake update sweeper`.
 { pkgs, inputs, ... }:
 let

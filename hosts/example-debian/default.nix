@@ -1,4 +1,4 @@
-# example-debian - template for a Debian 13 (trixie) machine.
+# example-debian - template for Debian 13 (trixie) machine.
 #
 # The installer copies this folder to hosts/<your hostname>/, fills in
 # `system` and `users = [ "<your login>" ];`. It builds:

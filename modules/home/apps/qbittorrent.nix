@@ -1,5 +1,5 @@
-# Force a re-check:  rm -rf ~/.local/state/qbittorrent-themes
-# Run it now:        systemctl --user start qbittorrent-themes
+# Force re-check: rm -rf ~/.local/state/qbittorrent-themes
+# Run it now: systemctl --user start qbittorrent-themes
 { pkgs, lib, config, variables, molni, ... }:
 let
   # macOS keeps qBittorrent's settings in Application Support (from maconlyos).
@@ -26,14 +26,14 @@ let
   syncRepo = repo: assets: ''
     stamp="${stateDir}/${builtins.replaceStrings [ "/" ] [ "_" ] repo}.tag"
 
-    # -I -L follows the redirect with HEAD requests only (no release-page HTML
+    # -I -L follows redirect with HEAD requests only (no release-page HTML
     # is downloaded) and -w %{url_effective} prints the final
     # .../releases/tag/<tag> URL.
     #
     # The `!= latest` guard is not paranoia: on a failed request curl still
-    # prints the URL it was *asked* for, so without it an offline run would
+    # prints URL it was *asked* for, so without it offline run would
     # parse the tag as the literal string "latest" and then try to download
-    # five assets from a tag that does not exist.
+    # five assets from tag that does not exist.
     if latest=$(curl -fsSIL --max-time 20 -o /dev/null -w '%{url_effective}' \
                   "https://github.com/${repo}/releases/latest"); then
       latest=''${latest##*/}
@@ -58,8 +58,8 @@ let
           ok=0
         fi
       '') assets}
-      # Only record the tag once every asset landed, so a partial failure is
-      # retried on the next tick instead of being remembered as done.
+      # Only record tag once every asset landed, so partial failure is
+      # retried on next tick instead of being remembered as done.
       [ "$ok" = 1 ] && printf '%s' "$latest" > "$stamp"
     fi
   '';
@@ -73,11 +73,11 @@ let
     '';
   };
 in {
-  # The themes are fetched by a timer at runtime (not by nix), so on macOS run
+  # Themes are fetched by timer at runtime (not by nix), so on macOS run
   # `qbittorrent-themes-sync` once by hand - launchd has no timer here yet.
   home.packages = [ syncScript ];
 
-  # Rendered (theme path is @HOME@/...): a normal file qBittorrent can save
+  # Rendered (theme path is @HOME@/...): normal file qBittorrent can save
   # into; re-rendered from the dotfiles on every switch.
   molni.templates."${qbDir}/qBittorrent.conf" = "config/qbittorrent.ini";
 

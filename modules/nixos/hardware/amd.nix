@@ -1,5 +1,5 @@
 # wiki.nixos.org/wiki/AMD_GPU
-# Mesa (radeonsi for OpenGL, RADV for Vulkan) is the driver: AMDGPU-PRO and
+# Mesa (radeonsi for OpenGL, RADV for Vulkan) is driver: AMDGPU-PRO and
 # AMDVLK were removed from nixpkgs, and hardware.graphics already ships Mesa.
 { ... }: {
   services.xserver.videoDrivers = [ "amdgpu" ];

@@ -6,7 +6,7 @@ let
     version = "unstable";
 
     # Only other/grub2 is needed; Graphite-gtk-theme is a full GTK theme repo,
-    # so a sparse checkout avoids fetching the GTK assets we never look at.
+    # so sparse checkout avoids fetching GTK assets we never look at.
     #
     # `shallow = true` was removed: current nixpkgs fetchgit rejects it with
     # `unexpected argument 'shallow'`, so this file did not evaluate at all.
@@ -38,8 +38,8 @@ in {
 
     # theme-2k.txt is drawn for 2560x1440. GRUB_GFXMODE= is /etc/default/grub
     # syntax from Debian-style setups; boot.loader.grub.extraConfig is appended
-    # to grub.cfg, which is GRUB script, so that line was simply ignored. These
-    # are the options NixOS actually reads.
+    # to grub.cfg, which is GRUB script, so that line was ignored. These
+    # are options NixOS reads.
     gfxmodeEfi = "2560x1440";
     gfxmodeBios = "2560x1440";
   };

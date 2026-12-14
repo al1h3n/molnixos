@@ -1,17 +1,6 @@
-# Prunes the leftovers home-manager activation drops next to managed files.
-#
-# Two kinds:
-#   <file>.tmp.XXXXXX   written by putter (home-manager's file linker) when it
-#                       force-replaces an out-of-store symlink, and not cleaned
-#                       up afterwards. Only the entries that are BOTH
-#                       mkOutOfStoreSymlink and force = true produce them, which
-#                       here is hypr/hyprland.lua and wezterm/wezterm.lua.
-#   <file>.backup       from home-manager.backupFileExtension, one per collision
-#                       per activation.
-#
-# Neither is large - 87 files came to 94 KB - but nothing ever removes them, so
-# the count only grows and the directories become unreadable.
-#
+# Prunes HM activation leftovers nothing else removes (count only grows):
+#   <file>.tmp.XXXXXX  putter, force-replaced out-of-store symlinks (mkOutOfStoreSymlink + force)
+#   <file>.backup      home-manager.backupFileExtension, one per collision
 # Manual use:
 #   config-cleanup            prune by the policy below
 #   config-cleanup --all      remove every match regardless of age or count
@@ -54,8 +43,8 @@ let
           fi
       }
 
-      # -print0 throughout: these live next to user config files, and a path with
-      # a space would otherwise be split into two nonexistent paths.
+      # -print0 throughout: these live next to user config files, and path with
+      # space would otherwise be split into two nonexistent paths.
       while IFS= read -r -d "" f;do
           drop "$f"
       done < <(
@@ -69,9 +58,9 @@ let
           fi
       )
 
-      # Age alone is not enough: a weekly rebuild cadence leaves a fresh pile
+      # Age alone is not enough: weekly rebuild cadence leaves fresh pile
       # behind every time. Per base file, keep the ${toString keep} newest and
-      # drop the rest. Skipped entirely for --all, which already took everything.
+      # drop rest. Skipped entirely for --all, which already took everything.
       if [ "$all" = 0 ];then
           list=$(mktemp)
           trap 'rm -f "$list"' EXIT
@@ -85,7 +74,7 @@ let
                   | cut -d" " -f2- > "$list"
               # Read from a file, not a pipe: `... | while` runs the loop in a
               # subshell, so every increment of $removed was thrown away and the
-              # final tally under-reported by the whole second pass.
+              # final tally under-reported by whole second pass.
               while IFS= read -r old;do drop "$old"; done < "$list"
           done < <(
               find "''${roots[@]}" -type f -name "*.tmp.??????" 2>/dev/null \
@@ -100,7 +89,7 @@ in {
   home.packages = [ cleanupScript ];
 
   # Runs after activation, which is exactly when the files appear. `|| true`
-  # because a cleanup failure must never fail a rebuild.
+  # because cleanup failure must never fail rebuild.
   home.activation.configCleanup = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run ${lib.getExe cleanupScript} || true
   '';

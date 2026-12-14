@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints --override-input flags that re-point every locked github: input
-# (including nested ones) at the same commit, fetched with plain git.
+# (including nested ones) at same commit, fetched with plain git.
 # Only for sandboxes that block GitHub tarball downloads but allow git.
 # Usage: git-overrides.sh path/to/flake.lock
 set -euo pipefail

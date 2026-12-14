@@ -1,11 +1,11 @@
-# Walker - GTK4 launcher, an alternative to rofi. walker + elephant from
-# nixpkgs and Home Manager's own modules, so no flake input is needed (the
+# Walker - GTK4 launcher, alternative to rofi. walker + elephant from
+# nixpkgs and Home Manager's own modules, so no flake input is needed (
 # walker flake's `programs.walker.runAsService` = `services.walker.systemd.enable`).
 #
 # elephant is required: since Walker 1.0 every provider (apps, files, calc,
-# clipboard, custom menus) comes from the elephant daemon.
-# Walker's own service is optional: it keeps GTK loaded so the window opens
-# instantly instead of after a cold start. Off while walker is only a rofi
+# clipboard, custom menus) comes from elephant daemon.
+# Walker's own service is optional: it keeps GTK loaded so window opens
+# instantly instead of after cold start. Off while walker is only rofi
 # alternative; turn it on if walker becomes the main launcher.
 #   walker                     launcher
 #   walker --dmenu --index     dmenu mode for scripts (the MolniOS menu: -w)

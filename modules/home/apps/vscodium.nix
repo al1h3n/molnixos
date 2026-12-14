@@ -1,34 +1,12 @@
-# VSCodium + the Noctalia "vscode" community template.
-#
-# The template only writes the colour file:
-#   ~/.vscode-oss/extensions/noctalia.noctaliatheme-0.0.5-universal/themes/NoctaliaTheme-color-theme.json
-# A theme needs a package.json manifest next to it, which the template does not
-# write - that is the manifest below.
-#
-# The manifest alone is still not enough. Since VS Code 1.74 the extensions
-# directory is no longer scanned: extensions.json in that directory is the
-# authoritative list, and a hand-placed folder that is not listed there is
-# invisible. That is why searching "noctalia" in the theme picker found nothing
-# even with a valid manifest present.
-#
-# Deleting extensions.json and running `codium --list-extensions` makes VSCodium
-# rebuild it by scanning the directory, picking up both this theme and anything
-# installed through the marketplace UI. onChange runs that whenever the manifest
-# changes, which is the same trick home-manager's own programs.vscode module
-# uses for mutableExtensionsDir.
-#
-# After the rebuild: Ctrl+K Ctrl+T -> "Noctalia".
-#
-# Live theme changes
-# ------------------
-# VS Code reads a theme extension's JSON once, at load, so rewriting it while
-# VSCodium is open changes nothing until the window reloads - and there is no
-# CLI to reload a window. settings.json is different: it is watched, and edits
-# apply immediately.
-#
-# When the selected workbench theme is Noctalia, colours are mirrored from the
-# generated theme file into workbench.colorCustomizations. Selecting any other
-# theme removes that generated override so its own palette can take effect.
+# VSCodium + Noctalia "vscode" template.
+# Template writes only colour file (.../noctalia.noctaliatheme-0.0.5-universal/themes/
+# NoctaliaTheme-color-theme.json); package.json manifest below makes it theme.
+# VS Code >= 1.74 reads extensions.json, not folder scan: onChange deletes it +
+# runs `codium --list-extensions` -> rebuilt with this theme (same trick as HM
+# programs.vscode mutableExtensionsDir). Then Ctrl+K Ctrl+T -> "Noctalia".
+# Live colours: theme JSON read once at load, settings.json watched -> when
+# Noctalia theme selected, colours mirrored into workbench.colorCustomizations;
+# other theme selected -> override removed.
 { pkgs, lib, config, molni, ... }:
 let
   codium = if molni.useNix "vscodium" then "${pkgs.vscodium}/bin/codium" else "codium";
@@ -43,7 +21,7 @@ let
   settingsFile = "${userDir}/settings.json";
 
   # settings.json is JSONC - VS Code allows comments, and this one starts with
-  # two. jq refuses to parse it, so the colours are spliced in textually and
+  # two. jq refuses to parse it, so colours are spliced in textually and
   # every comment survives byte for byte.
   syncScript = pkgs.writers.writePython3Bin "vscodium-noctalia-sync" {
     # Interpolated store/home paths blow past 79 chars on their own.
@@ -113,13 +91,13 @@ let
 
     start = text.find(KEY)
     if start == -1:
-        # No such key yet: insert before the final closing brace.
+        # No such key yet: insert before final closing brace.
         close = text.rfind("}")
         head = text[:close].rstrip()
         sep = "" if head.endswith(("{", ",")) else ","
         text = head + sep + "\n    " + block + "\n}\n"
     else:
-        # Walk the existing value's braces so nested objects do not end it early.
+        # Walk existing value's braces so nested objects do not end it early.
         i = text.index("{", start)
         depth = 0
         for end, ch in enumerate(text[i:], i):
@@ -131,7 +109,7 @@ let
                     break
         text = text[:start] + block + text[end + 1:]
 
-    # Truncate in place rather than renaming: VSCodium watches the inode.
+    # Truncate in place rather than renaming: VSCodium watches inode.
     if text != original:
         with open(SETTINGS, "w") as fh:
             fh.write(text)
@@ -139,7 +117,7 @@ let
 
 in {
   # The VSCodium package itself: registry.nix `pkgs`, or the distro / cask.
-  # Live theme mirroring needs a systemd path unit (Noctalia is Linux-only anyway).
+  # Live theme mirroring needs systemd path unit (Noctalia is Linux-only anyway).
   systemd.user.services.vscodium-noctalia = lib.mkIf molni.hasSystemd {
     Unit.Description = "Mirror the Noctalia theme into VSCodium settings.json";
     Service = {

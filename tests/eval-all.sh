@@ -2,7 +2,7 @@
 # eval-all.sh - evaluate every host's final derivation (nothing is built).
 #
 # Catches what `nix flake check` alone does not: missing options, packages
-# that do not exist on a platform, wrong paths, type errors in any module.
+# that do not exist on platform, wrong paths, type errors in any module.
 #
 #   tests/eval-all.sh                 evaluate everything
 #   tests/eval-all.sh MolniPC         only hosts matching a pattern
@@ -17,7 +17,7 @@ set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 filter=${1:-}
 
-# Flakes only see git-tracked files, so test a throwaway copy that also has a
+# Flakes only see git-tracked files, so test throwaway copy that also has
 # stub hardware-configuration.nix for every NixOS host.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -28,7 +28,7 @@ for dir in "$work"/hosts/*/; do
   if grep -q 'os = "nixos"' "$dir/default.nix" && [ ! -e "$dir/hardware-configuration.nix" ]; then
     cat > "$dir/hardware-configuration.nix" <<'NIX'
 { ... }: {
-  # Test stub - the real file comes from nixos-generate-config.
+  # Test stub - real file comes from nixos-generate-config.
   fileSystems."/" = { device = "/dev/disk/by-label/nixos"; fsType = "ext4"; };
   fileSystems."/boot" = { device = "/dev/disk/by-label/boot"; fsType = "vfat"; };
 }
