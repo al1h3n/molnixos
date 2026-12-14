@@ -10,11 +10,8 @@
   programs.fish.enable = true;
 
   environment = {
-    variables = {
-      L_PATH = variables.lshared;
-      SHARED_MEDIA_PATH = variables.media;
-      JAVA_HOME = "${pkgs.temurin-bin-21}";
-    };
+    # MOLNIOS_DIR and friends: modules/home/core.nix.
+    variables.JAVA_HOME = "${pkgs.temurin-bin-21}";
     systemPackages = with pkgs; [
       # Programming.
       gcc python3 pipx temurin-bin-21 temurin-bin-25

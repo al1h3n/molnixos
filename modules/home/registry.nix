@@ -263,7 +263,6 @@ in
     ];
   };
   anifetch = { file = apps + "/anifetch.nix"; on = [ "linux" ]; }; # animated fastfetch
-  setrixtui = { file = apps + "/setrixtui.nix"; on = [ "linux" ]; }; # terminal Tetris (flake input)
   fun = {
     on = [ "linux" ];
     pkgs = p: with p; [
@@ -274,6 +273,7 @@ in
       cbonsai lavat pipes-rs cmatrix unimatrix
       mapscii # Map.
       toilet tuilet # Rich print.
+      setrixtui # Falling-sand Tetris (pkgs/setrixtui.nix).
       tty-clock termdown globe-cli
     ];
   };

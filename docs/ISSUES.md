@@ -134,10 +134,16 @@ source and was not wired anywhere, so it could not catch this.
 - **Repository:** molnixos
 - **Status:** Fixed
 
-Upstream v0.4.2 builds against nixos-27.05 (a349d4b) with our nixpkgs
-followed. Re-enabled as the `setrixtui` app in the `fun` profile, with an
-extra `inputs.naersk.inputs.fenix.inputs.nixpkgs.follows` so it does not pull
-a second nixpkgs.
+**What happened.** The project's flake builds through naersk, rust-overlay
+and fenix, pinned to nixpkgs master. With our nixpkgs followed, that chain
+broke more than once (the game itself had no problem).
+
+**What to change and how.** Do not use its flake. Take the source with
+`flake = false` and build it with nixpkgs' Rust in `pkgs/setrixtui.nix`
+(`rustPlatform.buildRustPackage`, `cargoLock.lockFile` from the source,
+version read from `Cargo.toml`); it needs rustc >= 1.90 for edition 2024
+(27.05 ships 1.100). The package joins the `fun` group through the overlay.
+Checked: v0.4.2 builds with nixpkgs rustc 1.100 and runs (`setrixtui --version`) on nixos-27.05 (a349d4b).
 
 ---
 
@@ -233,8 +239,18 @@ writes to `~/.config/waypaper/config.ini`; then use those names here.
 
 ## Flake inputs vs nixpkgs (checked against nixos-27.05 a349d4b)
 
-Rule: take a package from nixpkgs when nixpkgs has it; a flake input only
-when nixpkgs does not, or when the flake adds something nixpkgs cannot.
+Rule, in this order:
+1. **nixpkgs** - when nixpkgs has the package (binary cache, same toolchain
+   as everything else, no extra input).
+2. **The project's flake** - only when nixpkgs has nothing, or the flake adds
+   something nixpkgs cannot (a Home Manager module, a patched fork). Make its
+   `nixpkgs` (and nested `nixpkgs`) follow ours.
+3. **Build it ourselves** - when neither exists, or the project's flake does
+   not build on current NixOS: take the source as `flake = false`, write
+   `pkgs/<name>.nix` with nixpkgs' builders (`rustPlatform.buildRustPackage`,
+   `buildGoModule`, `stdenv.mkDerivation`, `mkHyprlandPlugin`...) and add it to
+   the overlay in `lib/default.nix`. Examples: `tuilet`, `setrixtui`,
+   `hyprglass`, `hypr3d`, `librepods-noctalia`, `sxwm`.
 
 | Input | In nixpkgs? | Decision |
 |---|---|---|
@@ -243,8 +259,28 @@ when nixpkgs does not, or when the flake adds something nixpkgs cannot.
 | spicetify | `spicetify-cli` only | Keep the flake: the declarative module (extensions, snippets) exists only there |
 | librepods-noctalia | Upstream `librepods` only | Keep: Noctalia's AirPods plugin needs the patched fork |
 | hyprglass, hypr3d | No | Keep (built locally against `pkgs.hyprland`) |
-| yt-x, anifetch, ie-r, snappy-switcher, setrixtui, horizon, minegrub, lazyvim, apple-fonts, tuilet, sweeper | No | Keep |
+| setrixtui | No | **Built ourselves** (`pkgs/setrixtui.nix`, level 3): its flake (naersk + rust-overlay + fenix on nixpkgs master) is what kept breaking |
+| yt-x, anifetch, ie-r, snappy-switcher, horizon, minegrub, lazyvim, apple-fonts, sweeper | No | Keep the flake (or source input) |
+| tuilet | No | Built ourselves (`pkgs/tuilet.nix`) |
 | nix-cachyos-kernel | No | Keep, own nixpkgs on purpose (binary-cache hits) |
+
+---
+
+## Environment variable names
+
+| Old | New | Value |
+|---|---|---|
+| `L_PATH` | `MOLNIOS_DIR` | `~/.local/share/molnios` (config, scripts, images, sfx links) |
+| `SHARED_PATH` | `MOLNIOS_CONFIG` | the dotfiles' `config/` folder |
+| `SHARED_MEDIA_PATH` | `MOLNIOS_WALLPAPERS` | `~/.local/share/molnios/molnios-media/wallpapers` |
+| `__VERSION`, `__STATE` | removed | never read; use `nixos-version` |
+
+All three are set once, in `modules/home/core.nix` (they were also set in the
+MolniPC and ManiacPC host files). The old names stay exported as aliases until
+2027-06, so open sessions and personal scripts keep working; then delete the
+three alias lines in `core.nix`. molnios-shared uses only the new names; the
+scripts that had a fallback for running without Home Manager keep it
+(`${MOLNIOS_DIR:-$HOME/.local/share/molnios}`).
 
 ---
 

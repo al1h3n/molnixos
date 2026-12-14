@@ -1,4 +1,4 @@
-# fun - terminal toys, the animated fetch and terminal Tetris.
+# fun - terminal toys (Setrixtui Tetris among them) and the animated fetch.
 {
-  apps = [ "fun" "anifetch" "setrixtui" ];
+  apps = [ "fun" "anifetch" ];
 }

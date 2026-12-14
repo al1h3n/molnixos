@@ -148,11 +148,8 @@ in {
   environment = {
     variables = {
       NIXPKGS_ALLOW_UNFREE = "1";
-      __VERSION = config.system.nixos.version;
-      __STATE = config.system.stateVersion;
-      SHARED_PATH = variables.shared;
-      SHARED_MEDIA_PATH = variables.media; # Wallpapers.
-      L_PATH = variables.lshared;
+      # MOLNIOS_DIR / MOLNIOS_CONFIG / MOLNIOS_WALLPAPERS: modules/home/core.nix
+      # (every user, every OS). __VERSION/__STATE were never read: nixos-version.
 
       # Wayland flags for nixpkgs' Chromium/Electron wrappers (IME, decorations).
       # Gone: __EGL_VENDOR_LIBRARY_DIRS (libglvnd's default already), NVD_BACKEND

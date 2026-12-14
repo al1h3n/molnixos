@@ -393,6 +393,10 @@ Neither is needed on a normal machine or GitHub Actions.
   other users get a plain account plus their own Home Manager config.
 - Absolute paths inside dotfiles: write `@HOME@` (or `@USER@ @LSHARED@
   @SHARED@ @MEDIA@`) and add a `molni.templates` entry instead of a link.
+- Where a package comes from, in this order: nixpkgs; else the project's
+  flake (with `follows`); else build it in `pkgs/<name>.nix` from a
+  `flake = false` source (also when the project's flake does not build).
+  See docs/ISSUES.md, "Flake inputs vs nixpkgs".
 - A new app = one registry entry (+ optional `modules/home/apps/<app>.nix`);
   system-level parts go in its `nixos` / `darwin` / `systemManager` fields.
   Install the package with the registry `pkgs` field or a Home Manager

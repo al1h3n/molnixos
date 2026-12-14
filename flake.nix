@@ -99,14 +99,11 @@
       inputs.git-hooks.inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Setrixtui - cool tetris ("setrixtui" app, fun profile). Builds again
-    # since v0.4.2 (checked 2026-12-14 against nixos-27.05 a349d4b).
+    # Setrixtui - cool tetris (the "fun" app group). Source only: built by
+    # pkgs/setrixtui.nix with nixpkgs' Rust, not through its naersk flake.
     setrixtui = {
       url = "github:Mjoyufull/Setrixtui";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
-      inputs.naersk.inputs.nixpkgs.follows = "nixpkgs";
-      inputs.naersk.inputs.fenix.inputs.nixpkgs.follows = "nixpkgs";
+      flake = false;
     };
 
     # Eyedropper to catch a color.
