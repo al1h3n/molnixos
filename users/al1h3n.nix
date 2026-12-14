@@ -16,7 +16,10 @@
   ];
 
   # Single apps on top of the profiles (modules/home/registry.nix).
-  apps = [ "librewolf" ];
+  apps = [
+    "librewolf"
+    "walker" "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)
+  ];
 
   # Where your dotfiles come from. Default: github:al1h3n/molnios-shared,
   # cloned to ~/.local/share/molnios/shared.

@@ -1,4 +1,4 @@
-{ lib, pkgs, inputs, config, molni, ... }:
+{ lib, pkgs, config, molni, ... }:
 let
   # Agents the skills are linked into. At least two are required: the `skills` CLI
   # only picks symlink mode - and so only writes the canonical
@@ -204,8 +204,10 @@ in {
       # Pairs Claude Code and Codex sessions cleanly together
       happy-coder
     ] ++ lib.optionals molni.isLinux [
-      # Standalone Antigravity 2 app, not the legacy IDE or CLI.
-      inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # Standalone Antigravity 2 app (Google ships it as "antigravity-hub"),
+      # not antigravity-ide or antigravity-cli. From nixpkgs now; the
+      # antigravity-nix flake was one release ahead but is one more input.
+      antigravity-hub
     ];
   };
 }

@@ -159,6 +159,9 @@ in
     };
   };
   rofi = { file = apps + "/rofi.nix"; on = [ "linux" ]; };
+  # rofi alternatives (nixpkgs + Home Manager modules, no flakes).
+  walker = { file = apps + "/walker.nix"; on = [ "linux" ]; gui = true; };
+  yofi = { file = apps + "/yofi.nix"; on = [ "linux" ]; gui = true; };
   waypaper = { file = apps + "/waypaper.nix"; on = [ "linux" ]; };
   feh = { file = apps + "/feh.nix"; on = [ "linux" ]; }; # programs.feh installs it
   thunar = {
@@ -260,6 +263,7 @@ in
     ];
   };
   anifetch = { file = apps + "/anifetch.nix"; on = [ "linux" ]; }; # animated fastfetch
+  setrixtui = { file = apps + "/setrixtui.nix"; on = [ "linux" ]; }; # terminal Tetris (flake input)
   fun = {
     on = [ "linux" ];
     pkgs = p: with p; [

@@ -3,9 +3,9 @@
 # home/dots/shells.nix.
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
-    # Hard dependency of the shared scripts: shazam.sh, brightness.sh and
-    # menu/custom/modules/niri.sh all pipe JSON through `python3 -c`. They run
-    # from compositor keybinds, so a dev shell cannot cover them.
+    # Hard dependency of two shared scripts that run from compositor keybinds
+    # (a dev shell cannot cover them): config/hyprland/hypr3d-scenes.py and
+    # brightness.sh's ICC profile reader. shazam.sh and the niri menu use jq now.
     python3
 
     # The shell `ag` helper runs `bunx --bun skills`. agent-skills-sync carries
