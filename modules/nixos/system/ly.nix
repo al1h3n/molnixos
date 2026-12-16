@@ -35,6 +35,12 @@
       # 1.3.5. Custom .dur file
       dur_file_path = "${variables.lshared}/images/blackhole.dur";
 
+      # 1.4. Elements.
+      corner_top_left = "version,tty";
+      # corner_top_right = null;
+      corner_bottom_left = null;
+      corner_bottom_right = null;
+
       # 2. Password
       asterisk = "0x2022";
       auth_fails = 10;
@@ -50,8 +56,7 @@
       clock = "%A, %B %-d";
 
       box_title = "MOLNIX OS";
-      hide_version_string = true;
-      initial_info_text = "Welcome back!";
+      initial_info_text = "Follow the white rabbit.";
 
       # 4. Functionality
       default_input = "password";
@@ -68,6 +73,10 @@
       sleep_cmd = "systemctl sleep";
       inactivity_cmd = "systemctl sleep";
       inactivity_delay = 120;
+
+      # 5. Misc (system).
+      ly_log = null;
+      session_log = null;
     };
   };
 }
