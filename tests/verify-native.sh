@@ -27,7 +27,9 @@ exists_in() { # <manager> <package>
     pacman) curl -fsS "https://archlinux.org/packages/search/json/?name=$q" | jq -e '.results | length > 0' >/dev/null ;;
     aur) curl -fsS "https://aur.archlinux.org/rpc/v5/info?arg%5B%5D=$q" | jq -e '.resultcount > 0' >/dev/null ;;
     apt) [ -n "$(curl -fsS "https://api.ftp-master.debian.org/madison?package=$q&s=$DEBIAN_SUITE&text=on")" ] ;;
-    apk) curl -fsS "https://pkgs.alpinelinux.org/packages?name=$q&branch=$ALPINE_BRANCH" | grep -q "/package/$ALPINE_BRANCH/[a-z]*/[a-z0-9_]*/$2\"" ;;
+    # Read whole page first: `curl | grep -q` under pipefail fails at random
+    # (grep exits on first match, curl gets SIGPIPE).
+    apk) grep -q "/package/$ALPINE_BRANCH/[a-z]*/[a-z0-9_]*/$2\"" <<<"$(curl -fsS "https://pkgs.alpinelinux.org/packages?name=$q&branch=$ALPINE_BRANCH")" ;;
     brew) curl -fsS -o /dev/null "https://formulae.brew.sh/api/formula/$q.json" ;;
     cask) curl -fsS -o /dev/null "https://formulae.brew.sh/api/cask/$q.json" ;;
     *) return 2 ;;
