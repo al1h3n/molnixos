@@ -17,14 +17,14 @@
 rec {
   version = host.stateVersion;
   channel = "unstable";
-  kernel = host.kernel or "zen";
+  kernel = host.kernel;
 
   username = host.user;
   user_description = host.description or host.user;
   host_name = host.hostname;
-  os_name_custom = host.osName or "MolnixOS";
-  ram_size = host.ramSize or 8; # GB, only used by modules/nixos/hardware/swap.nix
-  zone = host.timeZone or "UTC";
+  os_name_custom = host.osName;
+  ram_size = host.ramSize; # GB, only used by modules/nixos/hardware/swap.nix
+  zone = host.timeZone;
 
   shared_root = host.sharedPath; # LIVE checkout of molnios-shared
   shared = shared_root + "/config"; # LIVE
@@ -33,13 +33,19 @@ rec {
   lshared = host.lshared; # ~/.local/share/molnios
   media = host.mediaPath;
 
-  cursor_name = "clay_white";
+  cursor_name = host.cursor;
   cursors_dir = shared_root + "/cursors";
   cursor = cursors_dir + "/${cursor_name}";
   icons = "${shared}/icons/MacTahoe-dark";
-  theme_gtk = "adw-gtk3-dark"; # gruvbox-dark
+  theme_gtk = host.gtkTheme; # gruvbox-dark
 
-  browser = "firefox";
+  # Default browser: set in a host/user file, else the first of firefox, librewolf in `apps`.
+  browser =
+    if host.browser != "" then host.browser
+    else if builtins.elem "firefox" host.apps then "firefox"
+    else if builtins.elem "librewolf" host.apps then "librewolf"
+    else "";
+  minegrub_splash = host.splash;
   hosts = "${src}/config/hosts"; # STORE: read by networking.extraHosts
 
   shells = "${shared}/shells";

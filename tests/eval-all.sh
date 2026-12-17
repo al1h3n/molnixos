@@ -21,10 +21,13 @@ filter=${1:-}
 # stub hardware-configuration.nix for every NixOS host.
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# Files deleted but not yet committed are still in the index: skip them.
 git -C "$repo" ls-files -z --cached --others --exclude-standard \
+  | (cd "$repo" && while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done) \
   | (cd "$repo" && xargs -0 cp --parents -t "$work")
 git -C "$work" init -q
 for dir in "$work"/hosts/*/; do
+  [ -f "$dir/default.nix" ] || continue
   if grep -q 'os = "nixos"' "$dir/default.nix" && [ ! -e "$dir/hardware-configuration.nix" ]; then
     cat > "$dir/hardware-configuration.nix" <<'NIX'
 { ... }: {
@@ -36,6 +39,8 @@ NIX
   fi
 done
 git -C "$work" add -A
+# hardware-configuration.nix is git-ignored in real checkouts; stubs must be staged by force.
+git -C "$work" add -f hosts/*/hardware-configuration.nix 2>/dev/null || true
 
 flags=(--no-write-lock-file)
 if [ "${MOLNI_GIT_FETCH:-0}" = 1 ]; then

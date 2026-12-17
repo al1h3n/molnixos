@@ -13,10 +13,11 @@ git clone --depth=1 https://github.com/al1h3n/molnios-install && molnios-install
 
 | Path | What is inside |
 | :--- | :--- |
+| `distro.nix` | **Only place with name, repos, defaults** (`osName`, `timeZone`, `kernel`, `ramSize`, cursor, browser, dotfiles repo). Fork = edit this file |
 | `users/<login>.nix` | One person: profiles, apps, dotfiles repo. **The file name is the login** — no user name anywhere else |
-| `profiles/*.nix` | Bundles: `base`, `dev`, `hyprland`, `niri`, `gaming`, `connections`, `media`, `study`... (apps + modules for any OS). Write your own: `profiles/_example.nix` |
-| `hosts/<name>/default.nix` | One machine: `os`, `system`, `preset`, role `profiles`, hardware `modules` |
-| `hosts/MolniPC/` | The NixOS desktop (`configuration.nix` = system modules) |
+| `profiles/*.nix` | Bundles: `base`, `dev`, `hyprland`, `niri`, `gaming`, `connections`, `media`, `study`... (apps + modules for any OS). Write your own: `profiles/_template.nix` |
+| `hosts/<name>/default.nix` | One machine: `os`, `system`, `preset`, role `profiles`, hardware `modules`. Folder name = hostname |
+| `hosts/nixOS-MolniPC/` | The NixOS desktop (`configuration.nix` = system modules) |
 | `hosts/ManiacPC/` | The MacBook (was the `maconlyos` repo) |
 | `hosts/example-*/` | Templates the installer copies for a new Arch/Debian/Alpine machine |
 | `modules/home/registry.nix` | **Every app**: where nixpkgs works, the distro package names, services |
@@ -54,11 +55,73 @@ Force one app: `sources = { kitty = "native"; };` in a host, user or profile.
 A profile can add `homeModules`, `nixosModules`, `darwinModules` and
 `systemModules` (Arch/Debian) — your own Nix modules for each kind of system.
 
+### Templates
+
+Copy, rename, edit. Names starting with `_` never load.
+
+| Want | Copy | To |
+| :--- | :--- | :--- |
+| New machine | `hosts/_template/` | `hosts/<hostname>/` |
+| New person | `users/_template.nix` | `users/<login>.nix` |
+| New bundle | `profiles/_template.nix` | `profiles/<name>.nix` |
+| New app config | `modules/home/apps/_template.nix` | `modules/home/apps/<app>.nix` + entry in `registry.nix` |
+| New NixOS module | `modules/nixos/_template.nix` | `modules/nixos/<kind>/<name>.nix` |
+| New package from source | `pkgs/_template.nix` | `pkgs/<name>.nix` + overlay line in `lib/default.nix` |
+
+`git add` new files: flakes see tracked files only.
+
+### What loads, in order
+
+1. `distro.nix` `defaults` - base values.
+2. Host: `profiles` -> `hosts/<h>/default.nix`.
+3. User: `profiles` -> `users/<login>.nix`. Host gets every user in `users/` unless `users = [ ... ]`.
+4. Host `userOverrides.<login>` - last layer, this machine only.
+5. Host `exclude` (apps) and `excludeProfiles` (bundles) cut from result.
+
+Lists add up, attrsets merge, other values: last wins. One context per (host, user).
+Then: `modules/home/registry.nix` decides nix or distro package per app -> app file in
+`modules/home/apps/` loads -> dotfiles link live from `molnios-shared`.
+Host `modules` (NixOS only) load once per machine.
+
+Other dotfiles / branch / installer fork, in user, profile or host file:
+
+```nix
+dotfiles = { repo = "you/dots"; branch = "dev"; };
+installer = { repo = "you/installer"; branch = "dev"; };
+```
+Flags `-sb` / `-ib` beat these; these beat `distro.nix`.
+
+Same login, own file per machine (`users/al1h3n.nix` on the PC, `users/al1h3n-laptop.nix` on the laptop):
+
+```nix
+# users/al1h3n-laptop.nix
+{ login = "al1h3n"; hosts = [ "nixOS-Laptop" ]; profiles = [ "base" "dev" ]; }
+# hosts/nixOS-Laptop/default.nix
+{ users = [ "al1h3n-laptop" ]; }
+```
+`login` = account name (default: file name). `hosts` = only those machines may take the file.
+Two files for one login on one host is an error.
+
+Or keep one user file and trim per host:
+
+```nix
+# hosts/nixOS-Laptop/default.nix
+{
+  excludeProfiles = [ "gaming" "virtualization" ];
+  exclude = [ "obs" ];
+  userOverrides.al1h3n.apps = [ "librewolf" ];
+}
+```
+
+**Package checks.** Every app is judged by its packages, checked against nixpkgs for the host's `system` (platform, broken, unfree, removed), never by its file paths. Registry `pkgs` are checked one by one: a bad one is left out with a warning, the rest install. Registry `needs` (packages its Home Manager file or NixOS module relies on; default `pkgs.<app name>`) must all pass, else the whole app (file, module, services, links) is dropped with a warning, or the distro package is used when known.
+
+**Apps the registry marks Linux-only** (`on = [ "linux" ]`) are skipped quietly on macOS. To try them anyway, set `tryUnsupported = true;` (or a list of app names) in the host file: the same package checks decide, so `x86_64-darwin` works too. A tried app that fails warns on every switch/update.
+
 ### Updating
 
 CI (`.github/workflows/update-flake.yml`) bumps every flake input to newest
 daily, checks every host still evaluates, commits `flake.lock`.
-`molnios --update` (or `u` in fish/zsh) pulls installer, this repo (with that
+`molnios --update` (`ml --update` in fish/zsh; `u` runs `topgrade`, which calls it) pulls installer, this repo (with that
 lock), dotfiles, wallpapers, upgrades every distro package, then switches.
 NixOS `autoUpgrade` pulls + switches daily too. `topgrade` does rest
 (flatpak, cargo, firmware...). `molnios -fu` = local `nix flake update`.

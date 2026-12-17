@@ -8,7 +8,7 @@
 {
   os = "alpine";
   system = "x86_64-linux";
-  stateVersion = "26.05";
+  stateVersion = "26.11";
   preset = "hybrid";
   sources = { };
 

@@ -21,6 +21,16 @@
 #   nix      - where the nixpkgs package actually works.     default = on
 #   prefer   - where the native package should win even though nix works
 #              (login shells, screen lockers, compositors on rolling distros).
+#   needs    - p: [ packages ] its files/system module rely on: checked for the
+#              host's platform, NOT installed. Default: pkgs.<app name> when it
+#              exists and the app has no `pkgs`. Use it for apps whose module
+#              installs the package (gaming, tailscale...). `needs = _: [ ];`
+#              turns the check off.
+#
+# Every app is judged by its packages (lib/resolve.nix), not by file paths:
+# one bad entry in `pkgs` is dropped with a warning, the rest installs. A bad
+# `needs`, or all `pkgs` bad, drops the whole app (file, system module,
+# services, links) with a warning, or uses the distro package if known.
 #   gui      - true for graphical apps (the "hybrid" preset installs these natively).
 #   native   - distro package names: pacman aur apt apk brew cask mas.
 #   services - native services to enable: { systemd = [ ... ]; openrc = [ ... ]; }
@@ -58,19 +68,24 @@ in
       curl wget git openssh
       fastfetch btop duf
       bat eza fzf ripgrep fd zoxide jq gum tealdeer
-      zellij
     ];
     # Only used by no-nix preset (nix is preferred everywhere else).
     native = {
-      pacman = [ "curl" "wget" "git" "openssh" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" "zellij" ];
+      pacman = [ "curl" "wget" "git" "openssh" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" ];
       apt = [ "curl" "wget" "git" "openssh-client" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd-find" "zoxide" "jq" "tealdeer" ]; # verify
-      apk = [ "curl" "wget" "git" "openssh-client" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" "zellij" ]; # verify
-      brew = [ "wget" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" "zellij" ];
+      apk = [ "curl" "wget" "git" "openssh-client" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" ]; # verify
+      brew = [ "wget" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" ];
     };
   };
   nix-tools = {
     # nh: one Rust CLI for `nh os|darwin|home switch`, with diffs (nvd) and nom output.
     pkgs = p: with p; [ nh nix-output-monitor nvd nurl ];
+  };
+  zellij = {
+    # Terminal multiplexer. Nix where it can, distro package otherwise.
+    file = apps + "/zellij.nix";
+    pkgs = p: [ p.zellij ];
+    native = { pacman = [ "zellij" ]; apk = [ "zellij" ]; brew = [ "zellij" ]; }; # apk: verify; Debian: none, nix only
   };
   kitty = {
     file = apps + "/kitty.nix";
@@ -88,6 +103,7 @@ in
   };
   lazyvim = {
     file = apps + "/lazyvim.nix";
+    needs = p: [ p.neovim ];
     # No-nix preset: plain neovim only (LazyVim setup itself needs nix).
     native = { pacman = [ "neovim" ]; apt = [ "neovim" ]; apk = [ "neovim" ]; brew = [ "neovim" ]; };
   };
@@ -108,8 +124,8 @@ in
   fonts = { file = apps + "/fonts.nix"; };
   ui = { file = apps + "/ui.nix"; on = [ "linux" ]; };
   icons = { file = apps + "/icons.nix"; on = [ "linux" ]; };
-  icons-papirus = { file = apps + "/icons-papirus.nix"; on = [ "linux" ]; };
-  # Builds two icon themes from their GitHub master branch (pinned by hash).
+  icons-papirus = { file = apps + "/icons-papirus.nix"; on = [ "linux" ]; needs = p: [ p.papirus-icon-theme ]; };
+  # Builds two icon themes from their GitHub master branch (NOT pinned: impure, see ai-docs ISSUES 7).
   icons-custom = { file = apps + "/icons-custom.nix"; on = [ "linux" ]; };
   theming = { file = apps + "/theming.nix"; on = [ "linux" ]; };
   xdg = { file = apps + "/xdg.nix"; on = [ "linux" ]; };
@@ -175,7 +191,6 @@ in
   };
   peazip = { file = apps + "/peazip.nix"; on = [ "linux" ]; gui = true; };
   airpods = { file = apps + "/airpods.nix"; on = [ "systemd" ]; };
-  mangohud = { file = apps + "/mangohud.nix"; on = [ "linux" ]; };
   polkit-hypr = { file = apps + "/polkit-hypr.nix"; on = [ "systemd" ]; };
 
   # ── GUI apps ───────────────────────────────────────────────────────────
@@ -219,6 +234,7 @@ in
   horizon = { file = apps + "/horizon.nix"; on = [ "linux" ]; gui = true; };
   obs = {
     file = apps + "/obs.nix";
+    needs = p: [ p.obs-studio ];
     on = [ "linux" "darwin" ];
     nix = [ "linux" ];
     gui = true;
@@ -253,28 +269,33 @@ in
   utilities = {
     on = [ "linux" ];
     pkgs = p: with p; [
-      cpu-x cava tealdeer zenity pay-respects piper openrgb-with-all-plugins jq
+      cpu-x tealdeer zenity pay-respects piper openrgb-with-all-plugins
       dupeguru # To remove duplicated files. Add game directories to exceptions.
       bitwarden-desktop # Password manager.
       gopeed # Fast downloader.
-      zellij # Terminal multiplexer.
       gparted speedtest-cli
       gowall # Wallpaper tools. Doesn't fit well with waypaper.
     ];
   };
   anifetch = { file = apps + "/anifetch.nix"; on = [ "linux" ]; }; # animated fastfetch
-  fun = {
+  fun-cli-utilities = {
     on = [ "linux" ];
     pkgs = p: with p; [
       pokemon-colorscripts
-      cool-retro-term # RMB to change profile.
       genact # Random logs.
       hollywood # Crazy ass random hacker stuff.
       cbonsai lavat pipes-rs cmatrix unimatrix
+      cava
       mapscii # Map.
       toilet tuilet # Rich print.
       setrixtui # Falling-sand Tetris (pkgs/setrixtui.nix).
       tty-clock termdown globe-cli
+    ];
+  };
+  fun = {
+    on = [ "linux" ];
+    pkgs = p: with p; [
+      cool-retro-term # RMB to change profile.
     ];
   };
   study = {
@@ -291,8 +312,9 @@ in
   notes = {
     on = [ "linux" "darwin" ];
     gui = true;
-    pkgs = p: [ p.obsidian ];
-    native = { pacman = [ "obsidian" ]; cask = [ "obsidian" ]; };
+    # notion-app is aarch64-darwin only: other platforms drop it with a warning.
+    pkgs = p: [ p.obsidian p.notion-app ];
+    native = { pacman = [ "obsidian" ]; cask = [ "obsidian" "notion" ]; };
   };
   gaming-tools = {
     on = [ "linux" ];
@@ -315,7 +337,7 @@ in
     gui = true;
     pkgs = p: with p; [
       _64gram # telegram-desktop
-      goofcord # Discord client: Vencord, Equicord... Optimized.
+      dorion # goofcord
     ];
   };
   sharing = {
@@ -326,8 +348,8 @@ in
       warp # Online file transfer (GNOME Warp, not Cloudflare).
     ];
   };
-  remote-desktop = { on = [ "linux" ]; gui = true; pkgs = p: [ p.moonlight-qt ]; native = { cask = [ "moonlight" ]; }; };
-  security = { on = [ "linux" ]; pkgs = p: with p; [ johnny john ]; }; # John the Ripper, GUI + CLI
+  moonlight = { on = [ "linux" ]; gui = true; pkgs = p: [ p.moonlight-qt ]; native = { cask = [ "moonlight" ]; }; };
+  hacking = { on = [ "linux" ]; pkgs = p: with p; [ johnny john ]; }; # John the Ripper, GUI + CLI
   topgrade = {
     # Updates what MolniOS does not manage (flatpak, cargo, firmware...),
     # and runs `molnios --update` for the rest. See apps/topgrade.nix.
@@ -340,15 +362,24 @@ in
     on = [ "linux" "darwin" ];
     # Needs 32-bit libs, udev rules and FHS env: NixOS module, or distro.
     nix = [ "nixos" ];
-    nixos = nixos + "/system/gaming.nix"; # programs.steam + gamemode + mangohud
+    nixos = nixos + "/system/steam.nix"; # programs.steam
     gui = true;
-    native = { pacman = [ "steam" ]; apt = [ "steam-installer" ]; cask = [ "steam" ]; };
+    native = {
+      pacman = [ "steam" ];
+      apt = [ "steam-installer" ];
+      cask = [ "steam" ];
+    };
   };
-  gamemode = {
+  gaming = {
+    file = apps + "/gaming.nix"; # MangoHud config
     on = [ "linux" ];
     nix = [ "nixos" ];
-    nixos = nixos + "/system/gaming.nix";
-    native = { pacman = [ "gamemode" "lib32-gamemode" ]; apt = [ "gamemode" ]; };
+    nixos = nixos + "/system/gaming.nix"; # programs.gamemode + mangohud
+    needs = p: [ p.gamemode p.mangohud ];
+    native = {
+      pacman = [ "gamemode" "lib32-gamemode" "mangohud" ]; # verify
+      apt = [ "gamemode" "mangohud" ]; # verify
+    };
   };
   tailscale = {
     on = [ "linux" ];
@@ -368,7 +399,7 @@ in
   syncthing = { on = [ "nixos" ]; nixos = nixos + "/system/syncthing.nix"; };
 
   # ── Optional, off by default (listed so hosts can turn them on) ────────
-  activity-watch = { file = apps + "/activity-watch.nix"; on = [ "systemd" ]; };
+  activity-watch = { file = apps + "/activity-watch.nix"; on = [ "systemd" ]; needs = p: [ p.aw-server-rust ]; };
   ollama = { file = apps + "/ollama.nix"; on = [ "linux" ]; };
   variety = { file = apps + "/variety.nix"; on = [ "linux" ]; gui = true; };
 }

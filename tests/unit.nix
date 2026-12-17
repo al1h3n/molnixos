@@ -19,6 +19,22 @@ let
   host = os: extra: { hostname = "test-${os}"; inherit os; apps = [ ]; } // extra;
   run = os: extra: resolve { host = host os extra; inherit registry; };
 
+  # Fake nixpkgs: `meta.available` stands for platform/broken/unfree checks.
+  drv = name: available: { type = "derivation"; inherit name; meta = { inherit available; }; };
+  fakePkgs = {
+    ok = drv "ok" true;
+    gone = drv "gone" false;
+    hyprlock = drv "hyprlock" true;
+    hyprland = drv "hyprland" false; # default `needs` of the hyprland app
+    brightnessctl = drv "brightnessctl" false;
+    blueman = drv "blueman" false;
+  };
+  fakeRegistry = registry // {
+    multi = { pkgs = p: [ p.ok p.gone (throw "removed from nixpkgs") ]; };
+    needy = { file = ./unit.nix; nixos = ./unit.nix; needs = p: [ p.gone ]; prefer = [ "distro" ]; native.pacman = [ "needy" ]; };
+  };
+  checked = os: extra: resolve { host = host os extra; registry = fakeRegistry; pkgs = fakePkgs; };
+
   # Tiny fake registry for edge cases real one may stop covering.
   fake = {
     both = { on = [ "linux" ]; native = { pacman = [ "both-pkg" ]; apk = [ "both-apk" ]; }; };
@@ -33,6 +49,16 @@ let
   runFake = os: extra: resolve { host = host os extra; registry = fake; };
 
   tests = {
+    # excludeProfiles: skipped profile and what only it pulls in are gone.
+    skipProfile = {
+      expr = (stack.merge (stack.expandWithout P [ "b" ] [ "c" ])).apps;
+      expected = [ "x" "z" ];
+    };
+    skipNothing = {
+      expr = stack.expandWithout P [ ] [ "c" ] == stack.expand P [ "c" ];
+      expected = true;
+    };
+
     # NixOS: always nixpkgs, never native list.
     nixosAllNix = {
       expr = (run "nixos" { apps = [ "hyprland" "kitty" "fish" ]; }).source;
@@ -144,17 +170,50 @@ let
     };
 
     # System-level modules come with their apps.
-    steamOnNixos = {
-      expr = with run "nixos" { apps = [ "steam" "gamemode" ]; }; { inherit source; nixos = systemImports.nixos; };
-      expected = { source = { steam = "nix"; gamemode = "nix"; }; nixos = [ registry.steam.nixos ]; };
+    gamingOnNixos = {
+      expr = with run "nixos" { apps = [ "steam" "gaming" ]; }; { inherit source; nixos = systemImports.nixos; };
+      expected = { source = { steam = "nix"; gaming = "nix"; }; nixos = [ registry.steam.nixos registry.gaming.nixos ]; };
     };
-    steamOnMacIsACask = {
+    gamingOnMacIsACask = {
       expr = (run "darwin" { apps = [ "steam" ]; }).native;
       expected = { cask = [ "steam" ]; };
     };
     noSystemModulesOffNixos = {
       expr = (run "arch" { apps = [ "steam" ]; }).systemImports.nixos;
       expected = [ ];
+    };
+    # Package checks: fake nixpkgs where each package says if it is available.
+    tryUsesNixWhenPackageExists = {
+      expr = (checked "darwin" { apps = [ "hyprlock" ]; tryUnsupported = true; }).source;
+      expected = { hyprlock = "nix"; };
+    };
+    tryFailsLoudly = {
+      expr = (checked "darwin" { apps = [ "hardware-tools" ]; tryUnsupported = true; }).skipped;
+      expected = [ { name = "hardware-tools"; reason = "none of its packages is available in nixpkgs for darwin, and no darwin package known"; unsupported = false; } ];
+    };
+    tryOnlyListedApps = {
+      expr = map (s: s.name) (checked "darwin" { apps = [ "hyprland" "hyprlock" ]; tryUnsupported = [ "hyprlock" ]; }).skipped;
+      expected = [ "hyprland" ];
+    };
+    tryNeedsPkgs = {
+      expr = map (s: s.unsupported) (run "darwin" { apps = [ "hyprlock" ]; tryUnsupported = true; }).skipped;
+      expected = [ true ];
+    };
+    badPackageDroppedOthersStay = {
+      expr = with checked "nixos" { apps = [ "hardware-tools" "multi" ]; }; { inherit source dropped; n = map (d: d.name) (packagesFor fakePkgs); };
+      expected = { source = { multi = "nix"; }; dropped = [ { name = "multi"; pkg = "gone"; } { name = "multi"; pkg = "package #3"; } ]; n = [ "ok" ]; };
+    };
+    badNeedDropsWholeApp = {
+      expr = with checked "nixos" { apps = [ "needy" ]; }; { inherit source systemImports imports; s = map (x: x.reason) skipped; };
+      expected = { source = { }; systemImports = { nixos = [ ]; darwin = [ ]; systemManager = [ ]; }; imports = [ ]; s = [ "needs gone, not available in nixpkgs for nixos, and no nixos package known" ]; };
+    };
+    badNeedFallsBackToDistro = {
+      expr = (checked "arch" { apps = [ "needy" ]; }).native;
+      expected = { pacman = [ "needy" ]; };
+    };
+    appNameIsDefaultNeed = {
+      expr = (checked "nixos" { apps = [ "hyprland" ]; }).source;
+      expected = { };
     };
     unsupportedIsQuiet = {
       expr = (run "darwin" { apps = [ "hyprland" ]; }).skipped;
@@ -206,7 +265,7 @@ let
     # Every registry entry is well-formed: known fields, files that exist.
     registryFields = {
       expr = lib.filter (n: (lib.subtractLists
-        [ "file" "pkgs" "on" "nix" "prefer" "gui" "native" "services" "nixos" "darwin" "systemManager" ] (lib.attrNames registry.${n})) != [ ])
+        [ "file" "pkgs" "needs" "on" "nix" "prefer" "gui" "native" "services" "nixos" "darwin" "systemManager" ] (lib.attrNames registry.${n})) != [ ])
         (lib.attrNames registry);
       expected = [ ];
     };

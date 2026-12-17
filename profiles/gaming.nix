@@ -1,5 +1,4 @@
-# gaming - Steam (NixOS module / pacman / apt / cask), GameMode, Proton tools,
-# Minecraft launchers (Prism, and Horizon: Rust rewrite, from its flake).
+# Steam, GameMode + MangoHud, Proton tools.
 {
-  apps = [ "steam" "gamemode" "gaming-tools" "prismlauncher" "horizon" ];
+  apps = [ "steam" "gaming" "gaming-tools" ];
 }

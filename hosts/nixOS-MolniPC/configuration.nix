@@ -62,10 +62,9 @@ in {
 
   # 3. System configuration (hardware).
   system.stateVersion = variables.version;
-  # networking.hostName is set from hosts/MolniPC/default.nix by lib/default.nix.
+  # networking.hostName is set from hosts/nixOS-MolniPC/default.nix by lib/default.nix.
   boot = {
-    kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
-    # kernelPackages = pkgs."linuxPackages_${variables.kernel}";
+    # kernelPackages: from `kernel` in default.nix (modules/nixos/system/kernel.nix).
     supportedFilesystems = [ "ntfs" ];
     loader.efi.canTouchEfiVariables = true;
   };
@@ -165,8 +164,8 @@ in {
       TERMINAL = "kitty";
     };
 
-    # Already installed elsewhere, so not listed: curl, openssh, git, grub2
-    # (grub-reboot) by NixOS itself; wget fastfetch btop duf bat eza fzf
+    # Already installed elsewhere, so not listed: curl, openssh, git (grub2 lives
+    # in system/grub.nix); wget fastfetch btop duf bat eza fzf
     # ripgrep fd gum, yazi and nurl by the "cli", "yazi" and "nix-tools" apps
     # of base profile (Home Manager, every OS).
     systemPackages = with pkgs; [

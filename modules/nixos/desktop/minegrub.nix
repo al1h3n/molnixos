@@ -1,8 +1,8 @@
-{ pkgs, ... }: {
+{ pkgs, variables, ... }: {
   boot.loader.grub = {
     minegrub-theme = {
       enable = true;
-      splash = "Welcome to MolniOS!";
+      splash = variables.splash;
       background = "background_options/1.8  - [Classic Minecraft].png";
       # https://github.com/Lxtharia/minegrub-theme/tree/dev/background_options:
       # "background_options/1.8  - [Classic Minecraft].png"

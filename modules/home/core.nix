@@ -17,7 +17,6 @@
 { config, lib, pkgs, molni, ... }:
 let
   r = molni.resolved;
-  nixApps = lib.attrNames (lib.filterAttrs (_: s: s == "nix") r.source);
 
   # "config/kitty/kitty.conf" -> "<shared checkout>/config/kitty/kitty.conf"
   absolute = p: if lib.hasPrefix "/" p then p else "${molni.shared}/${p}";
@@ -39,7 +38,7 @@ let
     script=${lib.escapeShellArg "${molni.host.installerPath}/molnios.sh"}
     if [ ! -f "$script" ]; then
       echo "molnios: $script not found." >&2
-      echo "  git clone https://github.com/al1h3n/molnios-install ${molni.host.installerPath}" >&2
+      echo "  git clone https://github.com/${molni.host.installer.repo} ${molni.host.installerPath}" >&2
       exit 1
     fi
     exec ${pkgs.bash}/bin/bash "$script" "$@"
@@ -87,7 +86,9 @@ in
       homeDirectory = molni.host.home;
       stateVersion = molni.host.stateVersion;
 
-      packages = [ molniosCmd ] ++ lib.concatMap (name: (molni.registry.${name}.pkgs or (_: [ ])) pkgs) nixApps;
+      # Each package checked alone (lib/resolve.nix): one removed or
+      # wrong-platform package never breaks the others.
+      packages = [ molniosCmd ] ++ r.packagesFor pkgs;
 
       # force: v1 installer created some of these as plain symlinks.
       file = lib.mapAttrs (_: src: {
@@ -151,15 +152,15 @@ in
 
     # Apps this OS never has (Hyprland on macOS...) are skipped quietly:
     # profile shared by all machines would otherwise warn on every switch.
-    warnings = map (s: "molni: app '${s.name}' skipped - ${s.reason}.") (
-      lib.filter (s: !s.unsupported) r.skipped
-    );
+    warnings =
+      map (s: "molni: app '${s.name}' skipped - ${s.reason}.") (lib.filter (s: !s.unsupported) r.skipped)
+      ++ map (d: "molni: app '${d.name}': package '${d.pkg}' left out - not available for ${molni.host.system}.") r.dropped;
 
     # Machine-readable summary for scripts (`molnios status`, the menu ...).
     xdg.configFile."molnios/host.json".text = builtins.toJSON {
       inherit (molni.host) hostname os preset;
       inherit (r) source native services;
-      skipped = r.skipped;
+      inherit (r) skipped dropped;
     };
   };
 }

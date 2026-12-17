@@ -3,7 +3,7 @@
 # *profile* is reusable bundle, e.g. profiles/gaming.nix:
 #   {
 #     profiles = [ "desktop" ];              # other profiles it builds on
-#     apps = [ "steam" "gamemode" ];         # registry apps (modules/home/registry.nix)
+#     apps = [ "gaming" "kitty" ];           # registry apps (modules/home/registry.nix)
 #     homeModules = [ ./my-module.nix ];     # extra Home Manager modules
 #     nixosModules = [ ... ];                # extra NixOS modules
 #     darwinModules = [ ... ];               # extra nix-darwin modules
@@ -11,7 +11,8 @@
 #     sources = { kitty = "native"; };       # nix | native | skip, per app
 #     links = { ".config/kitty/kitty.conf" = "config/kitty/minimal.conf"; };
 #     templates = { };                       # same, for rendered files (@HOME@ ...)
-#     dotfiles = { repo = "me/my-dotfiles"; };
+#     dotfiles = { repo = "me/my-dotfiles"; branch = "dev"; path = "/home/me/dots"; };
+#     installer = { repo = "me/my-installer"; branch = "dev"; };
 #     preset = "hybrid";                     # any other field: last one wins
 #   }
 # A profile can be referenced by name ("gaming" = profiles/gaming.nix), by path
@@ -21,7 +22,7 @@
 let
   # Lists are concatenated, attrsets merged, everything else: last one wins.
   listKeys = [ "apps" "modules" "homeModules" "nixosModules" "darwinModules" "systemModules" ];
-  attrKeys = [ "sources" "links" "templates" "dotfiles" ];
+  attrKeys = [ "sources" "links" "templates" "dotfiles" "installer" ];
 
   merge2 =
     a: b:
@@ -72,6 +73,9 @@ in
 
   # expand <all profiles> [ refs ] -> [ layer ... ] in application order.
   expand = all: refs: (expandFrom all [ ] refs).layers;
+
+  # Same, but profiles named in `skip` (and what only they pull in) are left out.
+  expandWithout = all: skip: refs: (expandFrom all skip refs).layers;
 
   # merge [ layer ... ] -> one attrset.
   merge = lib.foldl' merge2 { };

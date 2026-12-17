@@ -1,4 +1,7 @@
 # fun - terminal toys (Setrixtui Tetris among them) and animated fetch.
 {
-  apps = [ "fun" "anifetch" ];
+  apps = [
+    "anifetch" "fun-cli-utilities"
+    # "fun"
+  ];
 }

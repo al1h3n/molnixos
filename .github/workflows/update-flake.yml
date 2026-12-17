@@ -1,4 +1,4 @@
-# Daily: bump every flake input to newest, check MolniPC still evaluates,
+# Daily: bump every flake input to newest, check nixOS-MolniPC still evaluates,
 # commit flake.lock to branch. Machines only pull (no local flake update).
 name: update-flake
 on:

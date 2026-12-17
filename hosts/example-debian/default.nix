@@ -8,7 +8,7 @@
 {
   os = "debian";
   system = "x86_64-linux";
-  stateVersion = "26.05";
+  stateVersion = "26.11";
 
   # "nix":    nixpkgs wherever it works (the default).
   # "hybrid": also take GUI apps from apt (smaller /nix, distro GPU drivers).

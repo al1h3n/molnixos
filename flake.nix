@@ -143,7 +143,6 @@
       flake = false;
     };
 
-
     # Patched for Noctalia's AirPods plugin; nixpkgs only has upstream.
     librepods-noctalia = {
       url = "github:harveywuk/librepods";
@@ -201,7 +200,7 @@
       systemConfigs = lib.mapAttrs (_: molni.mkSystem) (hostsOf [ "arch" "debian" ]);
 
       # Plain data for installer, e.g.
-      #   nix eval --json .#lib.hosts.MolniPC.native
+      #   nix eval --json .#lib.hosts.nixOS-MolniPC.native
       lib = molni // {
         hosts = lib.mapAttrs (_: molni.hostInfo) hosts;
         # Same hosts with preset = "native" (no nix): what `export-fallback` writes.

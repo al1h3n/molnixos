@@ -6,19 +6,34 @@
 # Machine-specific things (hardware, desktop) belong in hosts/<name>/ instead.
 # Apps machine cannot run are skipped there quietly (e.g. Hyprland on macOS).
 {
+  login = "al1h3n";
   description = "MolniOS owner";
 
   # Bundles from profiles/ (or paths to your own profile files).
   profiles = [
-    "base" "dev"
-    "media" "gaming" "connections" "virtualization"
-    "study" "art" "social" "fun" "security" "utilities"
+    "base" "dev" "desktop"
+    "virtualization"
+    "media" "recording" "music"
+    "gaming"
+    "connections" "rdp-client" "rdp-server"
+    "study" "art" "social" "fun"
+    "utilities" # "hacking"
+    "hyprland" "niri" "noctalia"
   ];
 
   # Single apps on top of profiles (modules/home/registry.nix).
   apps = [
+    # Apps.
     "librewolf"
     "walker" "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)
+    "feh"
+
+    # CLI apps and programming.
+    "zellij" "kitty" "yazi"
+    "lsp" "shells"
+
+    # Services.
+    "airpods" "activity-watch"
   ];
 
   # Where your dotfiles come from. Default: github:al1h3n/molnios-shared,

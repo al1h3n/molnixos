@@ -1,4 +1,6 @@
-{ ... }: {
+{ pkgs, ... }: {
+  environment.systemPackages = [ pkgs.grub2 ]; # grub-reboot INDEX (NixOS does not add it).
+
   boot.loader.grub = {
     enable = true;
     efiSupport = true;

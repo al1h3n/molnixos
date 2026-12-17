@@ -20,6 +20,7 @@ let
   resolve = import ./resolve.nix { inherit lib; };
   stack = import ./profiles.nix { inherit lib; };
   registry = import ../modules/home/registry.nix;
+  distro = import ../distro.nix;
 
   # Overlays used on every OS. They only add attributes, nothing is built
   # unless module uses one of them.
@@ -43,6 +44,17 @@ let
     })
   ];
 
+  # nixpkgs per system, made once and shared: standalone Home Manager uses
+  # it, and lib/resolve.nix checks every app's packages against it (an app
+  # whose packages are gone on that platform is dropped with a warning).
+  pkgsFor = lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin" ] (
+    system:
+    import inputs.nixpkgs {
+      inherit system overlays;
+      config.allowUnfree = true;
+    }
+  );
+
   # Home Manager modules from other flakes. They only declare options, so
   # importing them everywhere is free and keeps every host's option set equal.
   homeSharedModules = [
@@ -50,8 +62,8 @@ let
     inputs.lazyvim.homeManagerModules.default
   ];
 
-  # MolniOS dotfiles repo, used when user names no other.
-  defaultDotfiles = "al1h3n/molnios-shared";
+  # Dotfiles repo used when a user names no other (distro.nix).
+  defaultDotfiles = distro.dotfilesRepo;
 
   # ── Loading ─────────────────────────────────────────────────────────────
   # <dir>/<name>.nix -> { <name> = import; }, skipping _templates and examples.
@@ -63,11 +75,11 @@ let
       )
     );
 
-  # Every folder in hosts/ with default.nix.
+  # Every folder in hosts/ with default.nix (folders starting with "_" are templates).
   loadDirs =
     dir:
     lib.mapAttrs (name: _: import (dir + "/${name}")) (
-      lib.filterAttrs (n: t: t == "directory" && builtins.pathExists (dir + "/${n}/default.nix")) (
+      lib.filterAttrs (n: t: t == "directory" && !lib.hasPrefix "_" n && builtins.pathExists (dir + "/${n}/default.nix")) (
         builtins.readDir dir
       )
     );
@@ -77,27 +89,38 @@ let
   hostFiles = loadDirs (root + "/hosts");
 
   # ── One context per (host, user) ────────────────────────────────────────
+  # Host keys that steer the stacking and are not layer content.
+  hostOnly = [ "profiles" "exclude" "excludeProfiles" "userOverrides" ];
   context =
-    hostname: hostFile: user:
+    hostname: hostFile: id:
     let
-      userFile = users.${user} or (throw "molni: hosts/${hostname} lists user '${user}', but there is no users/${user}.nix");
+      userFile = users.${id} or (throw "molni: hosts/${hostname} lists user '${id}', but there is no users/${id}.nix");
+      # Account name: the file name, unless the file says `login = "..."`.
+      # That lets several files (users/al1h3n.nix, users/al1h3n-laptop.nix)
+      # describe the same login on different hosts.
+      user = userFile.login or id;
+      # This host's tweaks for this one user (hosts/<h>/default.nix `userOverrides`).
+      override = (hostFile.userOverrides or { }).${id} or { };
+      expandP = refs: stack.expandWithout profiles (hostFile.excludeProfiles or [ ]) refs;
       merged = stack.merge (
-        stack.expand profiles (hostFile.profiles or [ ])
-        ++ [ (removeAttrs hostFile [ "profiles" ]) ]
-        ++ stack.expand profiles (userFile.profiles or [ ])
-        ++ [ (removeAttrs userFile [ "profiles" ]) ]
+        expandP (hostFile.profiles or [ ])
+        ++ [ (removeAttrs hostFile hostOnly) ]
+        ++ expandP (userFile.profiles or [ ])
+        ++ [ (removeAttrs userFile [ "profiles" "login" "hosts" ]) ]
+        ++ expandP (override.profiles or [ ])
+        ++ [ (removeAttrs override [ "profiles" ]) ]
       );
       home = userFile.home or (if hostFile.os == "darwin" then "/Users/${user}" else "/home/${user}");
       lshared = userFile.lshared or "${home}/.local/share/molnios";
-      dotfiles = { repo = defaultDotfiles; } // (merged.dotfiles or { });
+      dotfiles = { repo = defaultDotfiles; branch = distro.dotfilesBranch; } // (merged.dotfiles or { });
+      installer = { repo = distro.installerRepo; branch = distro.installerBranch; } // (merged.installer or { });
     in
-    {
-      preset = "nix"; # nix | hybrid | native
+    distro.defaults
+    // {
       apps = [ ];
       sources = { };
       links = { };
       templates = { };
-      stateVersion = "26.05";
       modules = [ ];
       homeModules = [ ];
       nixosModules = [ ];
@@ -113,17 +136,21 @@ let
       # Facts that no profile or user may change.
       inherit hostname user home lshared;
       inherit (hostFile) os system;
-      users = hostUsers hostFile;
+      users = hostUsers hostname hostFile;
+      inherit installer;
       dotfiles = dotfiles // { path = dotfiles.path or merged.sharedPath or "${lshared}/shared"; };
       sharedPath = dotfiles.path or merged.sharedPath or "${lshared}/shared";
-      apps = lib.unique (merged.apps or [ ]);
+      # Host `exclude` drops single apps this machine should not get.
+      apps = lib.subtractLists (hostFile.exclude or [ ]) (lib.unique (merged.apps or [ ]));
     };
 
-  # Host lists its users, or gets every user in users/.
+  # Host lists its users, or gets every user file in users/ that is not
+  # restricted to other hosts (`hosts = [ "MolniLaptop" ];` in the user file).
   hostUsers =
-    hostFile:
+    hostname: hostFile:
     let
-      list = hostFile.users or (lib.attrNames users);
+      here = id: (users.${id}.hosts or null) == null || lib.elem hostname users.${id}.hosts;
+      list = hostFile.users or (lib.filter here (lib.attrNames users));
     in
     if list == [ ] then throw "molni: no users. Add users/<login>.nix (copy users/_template.nix)." else list;
 
@@ -132,11 +159,19 @@ let
   hostContexts =
     hostname: hostFile:
     let
-      all = lib.genAttrs (hostUsers hostFile) (context hostname hostFile);
+      ids = hostUsers hostname hostFile;
+      ctxs = map (context hostname hostFile) ids;
+      logins = map (c: c.user) ctxs;
+      # Keyed by account name; two files for one login on one host is a mistake.
+      all =
+        if lib.length (lib.unique logins) != lib.length logins then
+          throw "molni: hosts/${hostname} gets two user files for the same login (${lib.concatStringsSep ", " ids}). List one in `users = [ ... ]` or restrict one with `hosts = [ ... ]`."
+        else
+          lib.listToAttrs (map (c: lib.nameValuePair c.user c) ctxs);
     in
     {
       inherit all;
-      primary = all.${lib.head (hostUsers hostFile)};
+      primary = lib.head ctxs;
     };
 
   hosts = lib.mapAttrs hostContexts hostFiles;
@@ -146,11 +181,11 @@ let
   mkMolni =
     ctx:
     let
-      r = resolve { host = ctx; inherit registry; };
+      r = resolve { host = ctx; inherit registry; pkgs = pkgsFor.${ctx.system}; };
     in
     {
       host = ctx;
-      inherit registry;
+      inherit registry distro;
       inherit (ctx) os;
       resolved = r;
       isNixos = ctx.os == "nixos";
@@ -224,6 +259,7 @@ let
             home = lib.mkDefault c.home;
           }) h.all;
         }
+        ../modules/nixos/system/kernel.nix # boot.kernelPackages from host `kernel`
         inputs.home-manager.nixosModules.home-manager
         inputs.minegrub.nixosModules.default
         (hmIntegration h)
@@ -267,11 +303,7 @@ let
   mkHome =
     ctx:
     inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs {
-        system = ctx.system;
-        inherit overlays;
-        config.allowUnfree = true;
-      };
+      pkgs = pkgsFor.${ctx.system};
       extraSpecialArgs = { inherit inputs; };
       modules = homeSharedModules ++ homeModulesFor ctx;
     };
@@ -300,12 +332,14 @@ let
     in
     {
       inherit (h.primary) os system hostname flakePath installerPath;
+      # Names the installer falls back to for a user that is not on this host yet.
+      distro = { inherit (distro) dotfilesRepo installerRepo dotfilesBranch installerBranch; };
       users = lib.attrNames h.all;
       native = lib.genAttrs (lib.remove "mas" keys) (k: union (r: r.native.${k} or [ ]));
       services = lib.genAttrs [ "systemd" "openrc" ] (i: union (r: r.services.${i} or [ ]));
       # Per user: where their dotfiles come from and go, and their preset.
-      perUser = lib.mapAttrs (_: c: { inherit (c) dotfiles preset; }) h.all;
-      skipped = union (r: map (s: "${s.name}: ${s.reason}") (lib.filter (s: !s.unsupported) r.skipped));
+      perUser = lib.mapAttrs (_: c: { inherit (c) dotfiles installer preset; }) h.all;
+      skipped = union (r: warnLines r);
       preset = h.primary.preset;
     };
 
@@ -334,8 +368,14 @@ let
       inherit (r) native services;
       links = portable (cfg.molni.links // cfg.molni.fallbackLinks);
       templates = portable cfg.molni.templates;
-      skipped = map (s: "${s.name}: ${s.reason}") (lib.filter (s: !s.unsupported) r.skipped);
+      skipped = warnLines r;
     };
+
+  # What the installer prints after "skipped:" (apps and single packages).
+  warnLines =
+    r:
+    map (s: "${s.name}: ${s.reason}") (lib.filter (s: !s.unsupported) r.skipped)
+    ++ map (d: "${d.name}: package ${d.pkg} left out (not available here)") r.dropped;
 
   hostsOf = oses: lib.filterAttrs (_: h: lib.elem h.primary.os oses) hosts;
 in

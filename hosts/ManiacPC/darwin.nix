@@ -3,7 +3,7 @@
 { pkgs, variables, ... }: {
   # The `nix-darwin` state version, not the NixOS one. Do not bump it.
   system.stateVersion = 6;
-  time.timeZone = "Asia/Almaty";
+  time.timeZone = variables.zone;
 
   users.users.${variables.username}.shell = pkgs.zsh;
   programs.zsh.enable = true;

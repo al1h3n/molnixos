@@ -46,6 +46,9 @@
   # External displays.
   hardware.i2c.enable = true;
 
+  # VDPAU on top of VA-API (spicetify/Spotify GPU acceleration).
+  hardware.graphics.extraPackages = [ pkgs.libvdpau-va-gl ];
+
   environment.systemPackages = with pkgs; [
     networkmanagerapplet # nm-applet tray icon (niri autostart).
     nvtop # GPU monitor, every vendor (was nvtopPackages.<vendor>).

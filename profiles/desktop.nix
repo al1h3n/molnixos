@@ -2,9 +2,8 @@
 # file manager, terminal. Used by hyprland and niri profiles.
 {
   apps = [
-    "cursor" "ui" "icons" "icons-papirus" "theming" "xdg" "associations"
-    "kitty" "feh" "thunar" "peazip"
-    "window-manager" "hardware-tools" "rofi" "waypaper" "noctalia"
-    "airpods"
+    "cursor" "icons" "icons-papirus" "theming" "xdg" "associations"
+    "thunar" "peazip"
+    "window-manager" "hardware-tools"
   ];
 }

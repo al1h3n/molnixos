@@ -1,4 +1,4 @@
-# media - music, video, recording, torrents.
+# media - video.
 {
-  apps = [ "multimedia" "spicetify" "obs" "qbittorrent" "yt-x" ];
+  apps = [ "multimedia" "yt-x" ];
 }

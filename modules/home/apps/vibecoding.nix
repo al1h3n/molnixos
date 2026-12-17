@@ -139,6 +139,19 @@ let
       fi
     '';
   };
+  # Defaults for ~/.claude/settings.json. Seeds only: keys Claude already wrote
+  # win, and permission allow-lists are unioned, so runtime changes survive.
+  claudeDefaults = pkgs.writeText "claude-settings-defaults.json" (builtins.toJSON {
+    theme = "dark";
+    permissions = {
+      defaultMode = "acceptEdits";
+      allow = [
+        "Bash(git diff:*)"
+        "Bash(git status:*)"
+        "Edit"
+      ];
+    };
+  });
 in {
   # Off activation / boot critical path: oneshot fired 2 min after
   # login and retried hourly. Gated by manifest hash, so steady-state
@@ -174,21 +187,32 @@ in {
         plugin = [ "opencode-claude-auth@latest" ];
       };
     };
-    claude-code = {
-      enable = true;
-      settings = {
-        theme = "dark";
-        permissions = {
-          defaultMode = "acceptEdits";
-          allow = [
-            "Bash(git diff:*)"
-            "Bash(git status:*)"
-            "Edit"
-          ];
-        };
-      };
-    };
+    # No `settings` here on purpose: HM would symlink ~/.claude/settings.json
+    # into the read-only store (EROFS), so /model, /config, etc. cannot save.
+    # Defaults are merged into a real writable file by the activation below.
+    claude-code.enable = true;
   };
+
+  # After linkGeneration so any stale store symlink is already gone.
+  home.activation.claudeSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    f="$HOME/.claude/settings.json"
+    run mkdir -p "$HOME/.claude"
+    # Old generations left a read-only store symlink: replace with a real copy.
+    if [ -L "$f" ]; then
+      run cp --remove-destination "$(readlink -f "$f")" "$f"
+      run chmod u+w "$f"
+    fi
+    [ -f "$f" ] || echo '{}' > "$f"
+    tmp=$(mktemp)
+    if ${pkgs.jq}/bin/jq -s '
+         .[0] as $def | .[1] as $cur
+         | ($def * $cur)
+         | .permissions.allow = ((($def.permissions.allow // []) + ($cur.permissions.allow // [])) | unique)
+       ' ${claudeDefaults} "$f" > "$tmp"; then
+      run install -m 600 "$tmp" "$f"
+    fi
+    rm -f "$tmp"
+  '';
 
   home = {
     file.".gemini/config/skills" = {

@@ -1,5 +1,5 @@
 # Prefs and policies shared with librewolf.nix live in browser-settings.nix.
-{ pkgs, lib, molni, ... }:
+{ pkgs, lib, molni, variables, ... }:
 let
   b = import ./browser-settings.nix;
   # Firefox only (LibreWolf keeps WebAssembly itself on in both profiles).
@@ -8,7 +8,9 @@ let
   };
 in {
   # MIME associations
-  xdg.mimeApps = lib.mkIf molni.isLinux {
+  # Default handler only when this is THE default browser (distro.nix `browser`);
+  # installing both is fine, the other one just stays a normal app.
+  xdg.mimeApps = lib.mkIf (molni.isLinux && variables.browser == "firefox") {
     enable = true;
     defaultApplications = lib.genAttrs b.mimeTypes (_: "firefox.desktop");
   };

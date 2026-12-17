@@ -1,4 +1,4 @@
-# dev - coding: language servers, VSCodium, WezTerm, AI agents.
+# dev - coding: VSCodium, AI agents.
 {
-  apps = [ "lsp" "vscodium" "wezterm" "vibecoding" ];
+  apps = [ "vscodium" "vibecoding" ];
 }
