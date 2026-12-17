@@ -41,8 +41,8 @@
 # Families: all, linux, systemd (nixos arch debian), distro (arch debian alpine),
 # nonNixos (darwin + distro), or single OS: nixos darwin arch debian alpine.
 #
-# Native names marked `# verify` could not be checked against the distro
-# repositories when this was written. tests/verify-native.sh checks them all.
+# Every native name is checked against the real repositories by
+# tests/verify-native.sh (CI). Run it after adding or renaming one.
 let
   apps = ./apps;
   nixos = ../nixos;
@@ -72,8 +72,8 @@ in
     # Only used by no-nix preset (nix is preferred everywhere else).
     native = {
       pacman = [ "curl" "wget" "git" "openssh" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" ];
-      apt = [ "curl" "wget" "git" "openssh-client" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd-find" "zoxide" "jq" "tealdeer" ]; # verify
-      apk = [ "curl" "wget" "git" "openssh-client" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" ]; # verify
+      apt = [ "curl" "wget" "git" "openssh-client" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd-find" "zoxide" "jq" "tealdeer" ];
+      apk = [ "curl" "wget" "git" "openssh-client-default" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" ];
       brew = [ "wget" "fastfetch" "btop" "duf" "bat" "eza" "fzf" "ripgrep" "fd" "zoxide" "jq" "gum" "tealdeer" ];
     };
   };
@@ -85,7 +85,7 @@ in
     # Terminal multiplexer. Nix where it can, distro package otherwise.
     file = apps + "/zellij.nix";
     pkgs = p: [ p.zellij ];
-    native = { pacman = [ "zellij" ]; apk = [ "zellij" ]; brew = [ "zellij" ]; }; # apk: verify; Debian: none, nix only
+    native = { pacman = [ "zellij" ]; apk = [ "zellij" ]; brew = [ "zellij" ]; }; # Debian: none, nix only
   };
   kitty = {
     file = apps + "/kitty.nix";
@@ -111,7 +111,7 @@ in
     file = apps + "/yazi.nix";
     # RAR support comes from overlay in lib/default.nix.
     pkgs = p: [ p.yazi ];
-    native = { pacman = [ "yazi" ]; apk = [ "yazi" ]; brew = [ "yazi" ]; }; # apk: verify
+    native = { pacman = [ "yazi" ]; apk = [ "yazi" ]; brew = [ "yazi" ]; };
   };
   lsp = { file = apps + "/lsp.nix"; };
   shells = { file = apps + "/shells.nix"; };
@@ -161,7 +161,7 @@ in
     prefer = [ "arch" ];
     native = { pacman = [ "niri" "xwayland-satellite" ]; };
   };
-  noctalia = { file = apps + "/noctalia.nix"; on = [ "linux" ]; gui = true; native = { aur = [ "noctalia-shell" ]; }; };
+  noctalia = { file = apps + "/noctalia.nix"; on = [ "linux" ]; gui = true; native = { pacman = [ "noctalia" ]; }; };
   window-manager = { file = apps + "/window-manager.nix"; on = [ "linux" ]; gui = true; };
   hardware-tools = {
     # Need udev rules / system D-Bus service, which user's nix profile cannot add.
@@ -199,7 +199,7 @@ in
     on = [ "linux" "darwin" ];
     nix = [ "linux" ];
     gui = true;
-    native = { aur = [ "librewolf-bin" ]; cask = [ "librewolf" ]; };
+    native = { pacman = [ "librewolf" ]; cask = [ "librewolf" ]; };
   };
   firefox = {
     file = apps + "/firefox.nix";
@@ -250,7 +250,7 @@ in
     native = {
       pacman = [ "virt-manager" "libvirt" "qemu-desktop" "dnsmasq" ];
       apt = [ "virt-manager" "libvirt-daemon-system" ];
-      apk = [ "virt-manager" "libvirt-daemon" "qemu-system-x86_64" ]; # verify
+      apk = [ "virt-manager" "libvirt-daemon" "qemu-system-x86_64" ];
     };
     services = { systemd = [ "libvirtd.socket" ]; openrc = [ "libvirtd" ]; };
   };
@@ -354,7 +354,7 @@ in
     # Updates what MolniOS does not manage (flatpak, cargo, firmware...),
     # and runs `molnios --update` for the rest. See apps/topgrade.nix.
     file = apps + "/topgrade.nix";
-    native = { pacman = [ "topgrade" ]; brew = [ "topgrade" ]; };
+    native = { aur = [ "topgrade-bin" ]; brew = [ "topgrade" ]; }; # left Arch repos: AUR
   };
 
   # ── System-level apps: NixOS module on NixOS, distro elsewhere ──
@@ -377,8 +377,8 @@ in
     nixos = nixos + "/system/gaming.nix"; # programs.gamemode + mangohud
     needs = p: [ p.gamemode p.mangohud ];
     native = {
-      pacman = [ "gamemode" "lib32-gamemode" "mangohud" ]; # verify
-      apt = [ "gamemode" "mangohud" ]; # verify
+      pacman = [ "gamemode" "lib32-gamemode" "mangohud" ];
+      apt = [ "gamemode" "mangohud" ];
     };
   };
   tailscale = {

@@ -1,9 +1,9 @@
-vscodium
 wezterm
+vscodium
 obs
-qbittorrent
 steam
-prismlauncher
 cloudflare-warp
 obsidian
+notion
 librewolf
+kitty

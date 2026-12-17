@@ -1,4 +1,3 @@
-kitty
 thunar
 gvfs
 brightnessctl
@@ -8,7 +7,7 @@ hyprlock
 curl
 wget
 git
-openssh-client
+openssh-client-default
 fastfetch
 btop
 duf
@@ -21,16 +20,16 @@ zoxide
 jq
 gum
 tealdeer
-zellij
 fish
 zsh
 neovim
-yazi
-obs-studio
-qbittorrent
-tailscale
 virt-manager
 libvirt-daemon
 qemu-system-x86_64
+obs-studio
+tailscale
 gimp
 krita
+zellij
+kitty
+yazi

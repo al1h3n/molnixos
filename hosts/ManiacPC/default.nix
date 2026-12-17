@@ -8,5 +8,5 @@
   modules = [ ../../modules/darwin ./darwin.nix ];
 
   # Personal apps come from users/ (Linux-only ones are skipped here quietly).
-  apps = [ "mac-apps" ];
+  apps = [ "mac" ];
 }

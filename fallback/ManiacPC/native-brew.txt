@@ -11,7 +11,7 @@ zoxide
 jq
 gum
 tealdeer
-zellij
 topgrade
 neovim
+zellij
 yazi

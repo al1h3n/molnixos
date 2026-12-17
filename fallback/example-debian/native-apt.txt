@@ -1,4 +1,3 @@
-kitty
 thunar
 gvfs
 brightnessctl
@@ -21,11 +20,12 @@ tealdeer
 fish
 zsh
 neovim
-obs-studio
-qbittorrent
-steam-installer
-gamemode
 virt-manager
 libvirt-daemon-system
+obs-studio
+steam-installer
+gamemode
+mangohud
 gimp
 krita
+kitty

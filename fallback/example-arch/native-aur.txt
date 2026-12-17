@@ -1,4 +1,3 @@
-noctalia-shell
+topgrade-bin
 vscodium-bin
 cloudflare-warp-bin
-librewolf-bin

@@ -3,7 +3,7 @@
 .config/kitty/kitty-style.conf	config/kitty/kitty-style.conf
 .config/kitty/kitty.conf	config/kitty/kitty.conf
 .config/matugen/config.toml	config/theming/matugen.toml
-.config/rofi/config.rasi	config/rofi.rasi
+.config/niri/config.kdl	config/niri/niri.kdl
 .config/sheldon/plugins.toml	config/zsh/sheldon.toml
 .config/shells	config/shells
 .config/wallust/wallust.toml	config/theming/wallust.toml
@@ -11,6 +11,7 @@
 .config/yazi/keymap.toml	config/yazi/keymap.toml
 .config/yazi/theme.toml	config/yazi/theme.toml
 .config/yazi/yazi.toml	config/yazi/yazi.toml
+.config/zellij/config.kdl	config/zellij/config.kdl
 .local/share/molnios/config	config
 .local/share/molnios/images	images
 .local/share/molnios/scripts	scripts
