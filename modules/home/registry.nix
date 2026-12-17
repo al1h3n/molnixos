@@ -254,7 +254,7 @@ in
     };
     services = { systemd = [ "libvirtd.socket" ]; openrc = [ "libvirtd" ]; };
   };
-  mac-apps = { file = apps + "/mac-apps.nix"; on = [ "darwin" ]; };
+  mac = { file = apps + "/mac.nix"; on = [ "darwin" ]; };
 
   # ── App groups (were all in home/user.nix) ─────────────────────────────
   multimedia = {

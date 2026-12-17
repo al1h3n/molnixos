@@ -2,7 +2,8 @@
 {
   os = "darwin";
   system = "aarch64-darwin"; # Nixpkgs 26.05 was the last release for x86_64-darwin.
-  stateVersion = "26.05";
+  stateVersion = "26.11";
+  timeZone = "Asia/Almaty";
 
   modules = [ ../../modules/darwin ./darwin.nix ];
 
