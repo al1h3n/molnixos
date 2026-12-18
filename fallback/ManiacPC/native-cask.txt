@@ -1,9 +1,10 @@
 wezterm
 vscodium
 obs
-steam
+prismlauncher
 cloudflare-warp
 obsidian
 notion
 librewolf
+heroic
 kitty

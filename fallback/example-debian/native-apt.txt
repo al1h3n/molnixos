@@ -2,6 +2,10 @@ thunar
 gvfs
 brightnessctl
 blueman
+rofi
+tesseract-ocr
+tesseract-ocr-eng
+tesseract-ocr-rus
 curl
 wget
 git
@@ -23,7 +27,6 @@ neovim
 virt-manager
 libvirt-daemon-system
 obs-studio
-steam-installer
 gamemode
 mangohud
 gimp

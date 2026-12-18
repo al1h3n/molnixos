@@ -13,5 +13,7 @@ gum
 tealdeer
 topgrade
 neovim
+tesseract
+tesseract-lang
 zellij
 yazi

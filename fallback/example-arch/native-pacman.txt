@@ -2,6 +2,12 @@ thunar
 gvfs
 brightnessctl
 blueman
+rofi
+rofi-emoji
+rofi-calc
+tesseract
+tesseract-data-eng
+tesseract-data-rus
 hyprland
 xdg-desktop-portal-hyprland
 hyprlock
@@ -32,10 +38,10 @@ libvirt
 qemu-desktop
 dnsmasq
 obs-studio
-steam
 gamemode
 lib32-gamemode
 mangohud
+prismlauncher
 tailscale
 obsidian
 gimp

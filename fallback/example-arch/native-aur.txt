@@ -1,3 +1,4 @@
 topgrade-bin
 vscodium-bin
 cloudflare-warp-bin
+heroic-games-launcher-bin

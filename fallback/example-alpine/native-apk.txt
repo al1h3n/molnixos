@@ -2,6 +2,12 @@ thunar
 gvfs
 brightnessctl
 blueman
+rofi
+rofi-emoji
+rofi-calc
+tesseract-ocr
+tesseract-ocr-data-eng
+tesseract-ocr-data-rus
 hyprland
 hyprlock
 curl

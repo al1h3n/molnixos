@@ -19,11 +19,7 @@
 
       # UI.
       yad
-      (rofi.override {
-      plugins = [ rofi-emoji rofi-calc ];})
-
-      # OCR.
-      (tesseract5.override { enableLanguages = [ "eng" "rus" "chi_sim" ]; })
+      # rofi and tesseract: registry apps "rofi" and "ocr".
 
       # Wallpapers.
       awww mpvpaper waypaper pywal16

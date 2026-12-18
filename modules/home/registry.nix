@@ -174,7 +174,18 @@ in
       apk = [ "brightnessctl" "blueman" ];
     };
   };
-  rofi = { file = apps + "/rofi.nix"; on = [ "linux" ]; };
+  rofi = {
+    file = apps + "/rofi.nix";
+    pkgs = p: [ (p.rofi.override { plugins = [ p.rofi-emoji p.rofi-calc ]; }) ];
+    on = [ "linux" ];
+    gui = true;
+    # Debian: plain rofi 1.7 only (X11 build, runs through XWayland; no emoji/calc plugins).
+    native = {
+      pacman = [ "rofi" "rofi-emoji" "rofi-calc" ];
+      apt = [ "rofi" ];
+      apk = [ "rofi" "rofi-emoji" "rofi-calc" ];
+    };
+  };
   # rofi alternatives (nixpkgs + Home Manager modules, no flakes).
   walker = { file = apps + "/walker.nix"; on = [ "linux" ]; gui = true; };
   yofi = { file = apps + "/yofi.nix"; on = [ "linux" ]; gui = true; };
@@ -315,8 +326,10 @@ in
     ];
   };
   ocr = {
+    # Tesseract with its languages (apps/ocr.nix; nix languages are set there).
+    file = apps + "/ocr.nix";
+    needs = p: [ p.tesseract5 ];
     on = [ "linux" "darwin" ];
-    pkgs = p: [ (p.tesseract5.override { enableLanguages = [ "eng" "rus" ]; }) ]; # chi_sim
     # Same languages from the distro. chi_sim: tesseract-data-chi_sim,
     # tesseract-ocr-chi-sim, tesseract-ocr-data-chi_sim (brew: in tesseract-lang).
     native = {
