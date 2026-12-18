@@ -22,7 +22,7 @@
   apps = [
     # Apps.
     "librewolf"
-    "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)
+    "rofi"
     "feh"
     "horizon"
 

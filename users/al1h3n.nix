@@ -14,7 +14,7 @@
     "base" "dev" "desktop"
     "virtualization"
     "media" "music" "recording"
-    "gaming" "minecraft" #  "gaming-launchers" "steam"
+    "gaming" "minecraft" #  "steam"
     "connections" "rdp-client" "rdp-server"
     "study" "art" "social" "fun"
     "utilities" # "hacking"
@@ -25,16 +25,16 @@
   apps = [
     # Apps.
     "librewolf"
-    "walker" "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)
+    "rofi" # yofi is not posh, walker kinda good.
     "feh"
-    "gaming-launchers"
+    # "gaming-launchers"
 
     # CLI apps and programming.
     "zellij" "kitty" "yazi"
     "lsp" "shells"
 
     # Services.
-    "airpods" "activity-watch"
+    "airpods" "activity-watch" # "ocr"
   ];
 
   # Where your dotfiles come from. Default: github:al1h3n/molnios-shared,

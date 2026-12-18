@@ -19,7 +19,6 @@
 
       # UI.
       yad
-      # rofi and tesseract: registry apps "rofi" and "ocr".
 
       # Wallpapers.
       awww mpvpaper waypaper pywal16

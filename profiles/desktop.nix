@@ -4,6 +4,6 @@
   apps = [
     "cursor" "icons" "icons-papirus" "theming" "xdg" "associations"
     "thunar" "peazip"
-    "window-manager" "hardware-tools" "rofi" "ocr"
+    "window-manager" "hardware-tools"
   ];
 }
