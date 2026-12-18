@@ -12,6 +12,7 @@ tmp/
 .cache/
 claude/
 agents/
+result/
 
 # Ignore nested folders anywhere
 **/output/

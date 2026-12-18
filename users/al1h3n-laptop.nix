@@ -10,31 +10,27 @@
   # Bundles from profiles/ (or paths to your own profile files).
   profiles = [
     "base" "dev" "desktop"
-    "virtualization"
-    "media" "recording" "music"
+    "media" "music"
     "gaming"
-    "connections" "rdp-client" "rdp-server"
-    "study" "art" "social" "fun"
+    "connections" "rdp-client"
+    "study" "social" "fun"
     "utilities" # "hacking"
-    "hyprland" "niri" "noctalia"
+    "niri" "noctalia"
   ];
 
   # Single apps on top of profiles (modules/home/registry.nix).
   apps = [
     # Apps.
     "librewolf"
-    "walker" "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)
+    "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)
     "feh"
+    "horizon"
 
     # CLI apps and programming.
-    "zellij" "kitty" "yazi"
+    "yazi"
     "lsp" "shells"
 
     # Services.
-    "airpods" "activity-watch"
+    "airpods"
   ];
-
-  # Where your dotfiles come from. Default: github:al1h3n/molnios-shared,
-  # cloned to ~/.local/share/molnios/shared.
-  # dotfiles = { repo = "someone/other-dotfiles"; path = "/home/me/dots"; };
 }

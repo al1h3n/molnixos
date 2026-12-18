@@ -14,11 +14,6 @@
 
       # UI.
       yad
-      (rofi.override {
-      plugins = [ rofi-emoji rofi-calc ];})
-
-      # OCR.
-      (tesseract5.override { enableLanguages = [ "eng" "rus" "chi_sim" ]; })
 
       # Wallpapers.
       awww mpvpaper waypaper pywal16
@@ -35,6 +30,6 @@
       swaynotificationcenter
       inputs.ie-r.packages.${pkgs.stdenv.hostPlatform.system}.default # Eyedropper.
 
-      wl-freeze # Freeze games.
+      # wl-freeze # Freeze games.
   ];
 }

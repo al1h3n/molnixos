@@ -302,12 +302,29 @@ in
     on = [ "linux" ];
     pkgs = p: with p; [
       (anki.withAddons (with ankiAddons; [ passfail2 anki-connect review-heatmap ]))
-      dialect # Translator
-      noteshrink # Photos of copybooks -> clean, compressed scans.
-      speedread # Read plain text fast.
       zathura # PDF viewer.
       stirling-pdf-desktop # PDF editor.
     ];
+  };
+  study-misc = {
+    on = [ "linux" ];
+    pkgs = p: with p; [
+      dialect # Translator
+      noteshrink # Photos of copybooks -> clean, compressed scans.
+      speedread # Read plain text fast.
+    ];
+  };
+  ocr = {
+    on = [ "linux" "darwin" ];
+    pkgs = p: [ (p.tesseract5.override { enableLanguages = [ "eng" "rus" ]; }) ]; # chi_sim
+    # Same languages from the distro. chi_sim: tesseract-data-chi_sim,
+    # tesseract-ocr-chi-sim, tesseract-ocr-data-chi_sim (brew: in tesseract-lang).
+    native = {
+      pacman = [ "tesseract" "tesseract-data-eng" "tesseract-data-rus" ];
+      apt = [ "tesseract-ocr" "tesseract-ocr-eng" "tesseract-ocr-rus" ];
+      apk = [ "tesseract-ocr" "tesseract-ocr-data-eng" "tesseract-ocr-data-rus" ];
+      brew = [ "tesseract" "tesseract-lang" ]; # tesseract has eng; tesseract-lang adds the rest
+    };
   };
   notes = {
     on = [ "linux" "darwin" ];
@@ -316,12 +333,19 @@ in
     pkgs = p: [ p.obsidian p.notion-app ];
     native = { pacman = [ "obsidian" ]; cask = [ "obsidian" "notion" ]; };
   };
-  gaming-tools = {
+  proton = {
     on = [ "linux" ];
     pkgs = p: with p; [
       protontricks # Fix tool if a game does not start.
       protonplus # Manage Proton versions (better protonup-qt).
     ];
+  };
+  gaming-launchers = {
+    on = [ "linux" "darwin" ];
+    nix = [ "linux" ]; # heroic in nixpkgs is Linux-only
+    gui = true;
+    pkgs = p: [ p.heroic ]; # Epic, GOG and Amazon games.
+    native = { aur = [ "heroic-games-launcher-bin" ]; cask = [ "heroic" ]; };
   };
   art = {
     on = [ "linux" ];

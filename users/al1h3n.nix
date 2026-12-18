@@ -7,14 +7,15 @@
 # Apps machine cannot run are skipped there quietly (e.g. Hyprland on macOS).
 {
   login = "al1h3n";
+  hosts = [ "nixOS-MolniPC" ];
   description = "MolniOS owner";
 
   # Bundles from profiles/ (or paths to your own profile files).
   profiles = [
     "base" "dev" "desktop"
     "virtualization"
-    "media" "recording" "music"
-    "gaming"
+    "media" "music" "recording"
+    "gaming" "minecraft" #  "gaming-launchers" "steam"
     "connections" "rdp-client" "rdp-server"
     "study" "art" "social" "fun"
     "utilities" # "hacking"
@@ -27,10 +28,12 @@
     "librewolf"
     "walker" "yofi" # rofi alternatives to try (the menu: launch-menu.sh -w / -Y)
     "feh"
+    "gaming-launchers"
 
     # CLI apps and programming.
     "zellij" "kitty" "yazi"
     "lsp" "shells"
+    # "ocr"
 
     # Services.
     "airpods" "activity-watch"

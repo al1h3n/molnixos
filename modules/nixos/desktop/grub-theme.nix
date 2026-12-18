@@ -44,17 +44,3 @@ in {
     gfxmodeBios = "2560x1440";
   };
 }
-
-# nix-shell -p git nix-prefetch-git jq --run '
-# REV=$(git ls-remote https://github.com/vinceliuice/Graphite-gtk-theme.git HEAD | cut -f1)
-# RESULT=$(nix-prefetch-git \
-#   --url https://github.com/vinceliuice/Graphite-gtk-theme.git \
-#   --rev "$REV" \
-#   --sparse-checkout other/grub2)
-
-# HASH=$(echo "$RESULT" | jq -r .sha256)
-# SRI=$(nix hash convert --hash-algo sha256 --to sri "$HASH")
-
-# echo "rev = \"$REV\";"
-# echo "hash = \"$SRI\";"
-# '

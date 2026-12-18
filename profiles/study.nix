@@ -1,4 +1,4 @@
-# study - Anki, PDF tools, translator, notes.
+# study - Anki, PDF tools, notes.
 {
   apps = [ "study" "notes" ];
 }

@@ -101,10 +101,6 @@ in
         MOLNIOS_DIR = molni.host.lshared; # ~/.local/share/molnios (config, scripts, images, sfx links)
         MOLNIOS_CONFIG = "${molni.shared}/config"; # the dotfiles' config/ folder
         MOLNIOS_WALLPAPERS = molni.host.mediaPath;
-        # Old names, kept until 2027-06 for running sessions and personal scripts.
-        L_PATH = MOLNIOS_DIR;
-        SHARED_PATH = MOLNIOS_CONFIG;
-        SHARED_MEDIA_PATH = MOLNIOS_WALLPAPERS;
       };
     };
 
