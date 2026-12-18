@@ -17,13 +17,14 @@
   # Fallback for every host field below. A host, profile or user file
   # overrides any of them by setting the same key.
   defaults = {
-    osName = "MolnixOS"; # shown in boot menu, fetch tools
+    osName = "MolnixOS"; # NixOS: boot entries + /etc/os-release NAME (ID stays nixos)
     splash = "Welcome to MolniOS!"; # minegrub splash text
     timeZone = "UTC";
     kernel = "zen"; # NixOS: zen | latest | default | cachyos-<variant> (modules/nixos/system/kernel.nix)
     ramSize = 16; # GB, sizes the hibernation swapfile
     stateVersion = "26.11"; # of a NEW machine; hosts pin their own
     preset = "nix"; # nix | hybrid | native
+    caches = true; # binary caches of lib/caches.nix (false = cache.nixos.org only)
     cursor = "clay_white"; # folder in molnios-shared/cursors
     gtkTheme = "adw-gtk3-dark";
     browser = ""; # default web browser: firefox | librewolf | "" = auto (first one listed in apps)

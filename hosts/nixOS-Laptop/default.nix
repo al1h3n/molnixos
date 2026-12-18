@@ -8,6 +8,7 @@
   kernel = "cachyos-latest-x86_64-v2"; # modules/nixos/system/kernel.nix: zen | latest | default | cachyos-...
   ramSize = 24;
   preset = "nix";
+  machineName = "MolniHP";
   osName = "MolnixOS";
   browser = "librewolf";
   modules = [ ./configuration.nix ];

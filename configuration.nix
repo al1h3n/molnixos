@@ -36,7 +36,6 @@ in {
       ./system/updates.nix
       ./system/grub.nix # Supports dual-boot.
       # ./system/systemd-boot.nix # Better on modern systems and for UEFI bios.
-      ./system/ly.nix
       ./system/logs.nix
       ./system/hosts.nix
       ./system/autolaunch.nix

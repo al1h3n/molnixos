@@ -185,19 +185,42 @@
       };
       inherit (molni) hosts hostsOf;
 
+      # Each configuration also under its host's `machineName` (when that
+      # differs from the folder), because nixos-rebuild, darwin-rebuild,
+      # home-manager and system-manager look up the CURRENT hostname. A real
+      # host folder with that name always wins.
+      nameOf = n: hosts.${n}.primary.machineName;
+      withNames =
+        cfgs:
+        lib.listToAttrs (
+          lib.concatMap (n: lib.optional (nameOf n != n) (lib.nameValuePair (nameOf n) cfgs.${n})) (lib.attrNames cfgs)
+        )
+        // cfgs;
+
       systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
       forSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in
     {
-      nixosConfigurations = lib.mapAttrs (_: molni.mkNixos) (hostsOf [ "nixos" ]);
-      darwinConfigurations = lib.mapAttrs (_: molni.mkDarwin) (hostsOf [ "darwin" ]);
+      nixosConfigurations = withNames (lib.mapAttrs (_: molni.mkNixos) (hostsOf [ "nixos" ]));
+      darwinConfigurations = withNames (lib.mapAttrs (_: molni.mkDarwin) (hostsOf [ "darwin" ]));
       # One per user of each Arch/Debian/Alpine host: "<user>@<host>".
       homeConfigurations = lib.listToAttrs (
         lib.concatMap (
-          h: lib.mapAttrsToList (user: ctx: lib.nameValuePair "${user}@${ctx.hostname}" (molni.mkHome ctx)) h.all
+          h:
+          lib.concatLists (
+            lib.mapAttrsToList (
+              user: ctx:
+              let
+                cfg = molni.mkHome ctx;
+              in
+              # machineName alias first, so a real "<user>@<folder>" wins.
+              lib.optional (ctx.machineName != ctx.hostname) (lib.nameValuePair "${user}@${ctx.machineName}" cfg)
+              ++ [ (lib.nameValuePair "${user}@${ctx.hostname}" cfg) ]
+            ) h.all
+          )
         ) (lib.attrValues (hostsOf [ "arch" "debian" "alpine" ]))
       );
-      systemConfigs = lib.mapAttrs (_: molni.mkSystem) (hostsOf [ "arch" "debian" ]);
+      systemConfigs = withNames (lib.mapAttrs (_: molni.mkSystem) (hostsOf [ "arch" "debian" ]));
 
       # Plain data for installer, e.g.
       #   nix eval --json .#lib.hosts.nixOS-MolniPC.native

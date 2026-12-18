@@ -1,4 +1,4 @@
-# nix.nix - store maintenance and caches (was maconlyos/system/updates.nix).
+# nix.nix - store maintenance (caches: modules/nix-caches.nix) (was maconlyos/system/updates.nix).
 #
 # `services.nix-daemon.enable` was removed from nix-darwin; the daemon is
 # managed by `nix.enable` (default true). If you install Determinate Nix
@@ -9,10 +9,6 @@
       experimental-features = [ "nix-command" "flakes" ];
       max-jobs = "auto";
       cores = 0;
-      extra-substituters = [ "https://nix-community.cachix.org" ];
-      extra-trusted-public-keys = [
-        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      ];
     };
     gc = {
       automatic = true;

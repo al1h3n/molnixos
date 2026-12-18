@@ -1,6 +1,7 @@
 # _template - copy this folder to hosts/<hostname>/ for a new machine.
-# The folder name MUST equal the machine's hostname: that is how
-# `nixos-rebuild switch --flake .` finds its host. Folders starting with "_"
+# The folder name is the machine's hostname, unless `machineName` below sets
+# another one (the flake lists the host under both names, so
+# `nixos-rebuild switch --flake .` still finds it). Folders starting with "_"
 # are never loaded.
 #
 # This file is plain data (no functions, no imports). lib/default.nix stacks it
@@ -19,6 +20,8 @@
   # timeZone = "Europe/Berlin";
   # ramSize = 16; # GB, hibernation swapfile
   # kernel = "zen"; # zen | latest | default | cachyos-<variant> (modules/nixos/system/kernel.nix)
+  # caches = false; # skip lib/caches.nix binary caches (or: molnios --no-caches)
+  # machineName = "MyPC"; # network hostname; default: this folder's name
   # preset = "nix"; # nix | hybrid | native (non-NixOS only matters)
   # osName = "MolnixOS";
   # browser = "librewolf"; # default browser; "" = first of firefox, librewolf in apps

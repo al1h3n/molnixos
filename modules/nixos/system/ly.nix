@@ -75,7 +75,9 @@
       inactivity_delay = 120;
 
       # 5. Misc (system).
-      ly_log = null;
+      # null = syslog, which overflows ly 1.5's 1024-byte message buffer (NoSpaceLeft).
+      # /dev/null discards logs entirely.
+      ly_log = "/dev/null";
       session_log = null;
     };
   };

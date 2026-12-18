@@ -21,6 +21,20 @@ let
   stack = import ./profiles.nix { inherit lib; };
   registry = import ../modules/home/registry.nix;
   distro = import ../distro.nix;
+  cacheList = import ./caches.nix;
+
+  # Binary caches for one context (lib/caches.nix), [] when `caches = false`.
+  cachesFor =
+    ctx:
+    let
+      on = lib.filter (c: (c.when or (_: true)) ctx) cacheList;
+      enable = ctx.caches or true;
+    in
+    {
+      inherit enable;
+      substituters = lib.optionals enable (map (c: c.url) on);
+      keys = lib.optionals enable (map (c: c.key) on);
+    };
 
   # Overlays used on every OS. They only add attributes, nothing is built
   # unless module uses one of them.
@@ -133,6 +147,10 @@ let
     }
     // merged
     // {
+      # Network name of the machine (networking.hostName). The host folder
+      # name stays the flake key (`hostname`); flake.nix also lists every
+      # configuration under this name, so auto-pick by hostname still works.
+      machineName = merged.machineName or hostname;
       # Facts that no profile or user may change.
       inherit hostname user home lshared;
       inherit (hostFile) os system;
@@ -188,6 +206,7 @@ let
       inherit registry distro;
       inherit (ctx) os;
       resolved = r;
+      caches = cachesFor ctx; # modules/nix-caches.nix, installer first run
       isNixos = ctx.os == "nixos";
       isDarwin = ctx.os == "darwin";
       isLinux = ctx.os != "darwin";
@@ -252,7 +271,10 @@ let
         {
           nixpkgs.hostPlatform = ctx.system;
           nixpkgs.overlays = overlays ++ [ inputs.nix-cachyos-kernel.overlays.pinned ];
-          networking.hostName = ctx.hostname;
+          networking.hostName = ctx.machineName;
+          # osName: os-release NAME/PRETTY_NAME and boot entry titles. ID stays
+          # "nixos" (system.nixos.distroId), so tools that detect NixOS still do.
+          system.nixos.distroName = ctx.osName;
           # Every user gets an account; the host's configuration.nix adds groups etc.
           users.users = lib.mapAttrs (_: c: {
             isNormalUser = lib.mkDefault true;
@@ -260,6 +282,7 @@ let
           }) h.all;
         }
         ../modules/nixos/system/kernel.nix # boot.kernelPackages from host `kernel`
+        ../modules/nix-caches.nix # binary caches from lib/caches.nix
         inputs.home-manager.nixosModules.home-manager
         inputs.minegrub.nixosModules.default
         (hmIntegration h)
@@ -283,7 +306,7 @@ let
         {
           nixpkgs.hostPlatform = ctx.system;
           nixpkgs.overlays = overlays;
-          networking.hostName = ctx.hostname;
+          networking.hostName = ctx.machineName;
           # Required since nix-darwin 25.05 for every per-user setting
           # (system.defaults, homebrew). See nix-darwin PR #1341.
           system.primaryUser = ctx.user;
@@ -292,6 +315,7 @@ let
           homebrew.casks = collect "cask";
           homebrew.masApps = lib.foldl' (acc: n: acc // (n.mas or { })) { } natives;
         }
+        ../modules/nix-caches.nix
         inputs.nix-homebrew.darwinModules.nix-homebrew
         inputs.home-manager.darwinModules.home-manager
         (hmIntegration h)
@@ -315,6 +339,7 @@ let
       modules = [
         { nixpkgs.hostPlatform = h.primary.system; }
         ../modules/system-manager
+        ../modules/nix-caches.nix
       ]
       ++ h.primary.modules
       ++ systemModulesOf h "systemManager" "systemModules";
@@ -331,7 +356,7 @@ let
       keys = lib.unique (lib.concatMap (r: lib.attrNames r.native) (lib.attrValues rs));
     in
     {
-      inherit (h.primary) os system hostname flakePath installerPath;
+      inherit (h.primary) os system hostname machineName flakePath installerPath;
       # Names the installer falls back to for a user that is not on this host yet.
       distro = { inherit (distro) dotfilesRepo installerRepo dotfilesBranch installerBranch; };
       users = lib.attrNames h.all;
@@ -341,6 +366,8 @@ let
       perUser = lib.mapAttrs (_: c: { inherit (c) dotfiles installer preset; }) h.all;
       skipped = union (r: warnLines r);
       preset = h.primary.preset;
+      # Installer: makes the very first switch use these (lib/caches.sh).
+      caches = cachesFor h.primary;
     };
 
   # The no-nix view of a host (preset = "native"): distro packages, services,
