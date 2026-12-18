@@ -1,3 +1,6 @@
-apps = [
-  "steam" "proton"
-];
+# Steam and Proton.
+{
+  apps = [
+    "steam" "proton"
+  ];
+}
