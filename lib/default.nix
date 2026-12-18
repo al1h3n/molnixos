@@ -377,7 +377,8 @@ let
     map (s: "${s.name}: ${s.reason}") (lib.filter (s: !s.unsupported) r.skipped)
     ++ map (d: "${d.name}: package ${d.pkg} left out (not available here)") r.dropped;
 
-  hostsOf = oses: lib.filterAttrs (_: h: lib.elem h.primary.os oses) hosts;
+  # Filter on the host file, so one host without users breaks only itself.
+  hostsOf = oses: lib.filterAttrs (n: _: lib.elem hostFiles.${n}.os oses) hosts;
 in
 {
   inherit

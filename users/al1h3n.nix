@@ -7,7 +7,6 @@
 # Apps machine cannot run are skipped there quietly (e.g. Hyprland on macOS).
 {
   login = "al1h3n";
-  hosts = [ "nixOS-MolniPC" ];
   description = "MolniOS owner";
 
   # Bundles from profiles/ (or paths to your own profile files).
