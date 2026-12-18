@@ -21,7 +21,7 @@ git clone --depth=1 https://github.com/al1h3n/molnios-install && molnios-install
 | `hosts/ManiacPC/` | The MacBook (was the `maconlyos` repo) |
 | `hosts/example-*/` | Templates the installer copies for a new Arch/Debian/Alpine machine |
 | `modules/home/registry.nix` | **Every app**: where nixpkgs works, the distro package names, services |
-| `modules/home/apps/` | Home Manager config per app (was `home/dots/`) |
+| `modules/home/apps/` | Home Manager config per app |
 | `modules/home/core.nix` | `molni.links` (live symlinks into molnios-shared) and shared setup |
 | `modules/nixos/` | NixOS: `system/`, `hardware/`, `desktop/` (was `system/`, `hardware/`, `pkgs/`) |
 | `modules/darwin/` | macOS (nix-darwin) |

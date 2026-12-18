@@ -1,5 +1,0 @@
-{ ... }: {
-  imports = [
-    ./packages/sweeper.nix
-  ];
-}

@@ -1,7 +1,7 @@
 # LSP providers, on user profile so VSCodium (and anything else) finds them.
 #
 # Only language servers and formatters belong here. Compilers, build tools and
-# language runtimes go in ~/.config/shells/*.nix - see home/dots/shells.nix.
+# language runtimes go in ~/.config/shells/*.nix - see modules/home/apps/shells.nix.
 #
 # go.nix was dropped: go/gopls/gofumpt had no Go code on machine and were
 # byte-identical duplicates of what lazyvim-nix already wraps into nvim's PATH.

@@ -1,4 +1,4 @@
-{ pkgs, lib, variables, molni, ... }: {
+{ pkgs, lib, molni, ... }: {
   home.packages = lib.optionals molni.isLinux [ pkgs.libxkbcommon ]; # WaylandCraft mod reads the system keymap through it.
   programs.prismlauncher = {
     enable = true;
@@ -12,8 +12,4 @@
       ]);
     };
   };
-
-  # xdg.dataFile."PrismLauncher/prismlauncher.cfg"= {
-  #   source = variables.prismlauncher;
-  # };
 }

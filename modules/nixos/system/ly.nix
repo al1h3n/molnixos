@@ -68,7 +68,9 @@
       brightness_up_key = "F6";
 
       hibernate_key = "F3";
-      hibernate_cmd = "systemctl hybrid-sleep";
+      # Plain suspend: hibernate/hybrid-sleep need resume= on the kernel
+      # cmdline, which this config does not set.
+      hibernate_cmd = "systemctl suspend";
       sleep_key = "F4";
       sleep_cmd = "systemctl sleep";
       inactivity_cmd = "systemctl sleep";

@@ -1,6 +1,6 @@
 # Only toolchains that something on running system calls.
 # Compilers and build tools live in ~/.config/shells/*.nix instead - see
-# home/dots/shells.nix.
+# modules/home/apps/shells.nix.
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     # Hard dependency of two shared scripts that run from compositor keybinds
