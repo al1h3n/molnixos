@@ -36,6 +36,8 @@ obs-studio
 tailscale
 gimp
 krita
+yofi
+feh
 zellij
 kitty
 yazi

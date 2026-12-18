@@ -83,7 +83,7 @@ in
   };
   zellij = {
     # Terminal multiplexer. Nix where it can, distro package otherwise.
-    file = apps + "/zellij.nix";
+    # Config: every launcher passes -c (molnios-shared/config/zellij/config.kdl).
     pkgs = p: [ p.zellij ];
     native = { pacman = [ "zellij" ]; apk = [ "zellij" ]; brew = [ "zellij" ]; }; # Debian: none, nix only
   };
@@ -187,10 +187,22 @@ in
     };
   };
   # rofi alternatives (nixpkgs + Home Manager modules, no flakes).
-  walker = { file = apps + "/walker.nix"; on = [ "linux" ]; gui = true; };
-  yofi = { file = apps + "/yofi.nix"; on = [ "linux" ]; gui = true; };
+  walker = {
+    file = apps + "/walker.nix";
+    needs = p: [ p.walker p.elephant ];
+    on = [ "linux" ];
+    gui = true;
+    native = { aur = [ "walker-bin" "elephant-all-bin" ]; };
+  };
+  yofi = { file = apps + "/yofi.nix"; on = [ "linux" ]; gui = true; native = { aur = [ "yofi-bin" ]; apk = [ "yofi" ]; }; };
   waypaper = { file = apps + "/waypaper.nix"; on = [ "linux" ]; };
-  feh = { file = apps + "/feh.nix"; on = [ "linux" ]; }; # programs.feh installs it
+  feh = {
+    file = apps + "/feh.nix";
+    pkgs = p: [ p.feh ];
+    on = [ "linux" ];
+    gui = true;
+    native = { pacman = [ "feh" ]; apt = [ "feh" ]; apk = [ "feh" ]; };
+  };
   thunar = {
     file = apps + "/thunar.nix";
     on = [ "linux" ];

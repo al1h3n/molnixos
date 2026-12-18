@@ -9,10 +9,20 @@
 # alternative; turn it on if walker becomes the main launcher.
 #   walker                     launcher
 #   walker --dmenu --index     dmenu mode for scripts (the MolniOS menu: -w)
-{ ... }: {
-  services.elephant.enable = true;
+#
+# Config: molnios-shared/config/walker/config.toml, linked live (writable):
+# Noctalia v5's walker template keeps `theme = "noctalia"` in it and writes
+# the theme itself to ~/.config/walker/themes/noctalia/.
+# Distro packages (AUR walker-bin, elephant-all-bin) bring their own
+# elephant service: `elephant service enable`.
+{ molni, ... }:
+let
+  fromNix = molni.useNix "walker";
+in {
+  services.elephant.enable = fromNix;
   services.walker = {
-    enable = true;
+    enable = fromNix;
     systemd.enable = false; # true = instant open, one resident GTK process
   };
+  molni.links.".config/walker/config.toml" = "config/walker/config.toml";
 }

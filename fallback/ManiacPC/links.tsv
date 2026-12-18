@@ -7,7 +7,6 @@
 .config/yazi/keymap.toml	config/yazi/keymap.toml
 .config/yazi/theme.toml	config/yazi/theme.toml
 .config/yazi/yazi.toml	config/yazi/yazi.toml
-.config/zellij/config.kdl	config/zellij/config.kdl
 .local/share/molnios/config	config
 .local/share/molnios/images	images
 .local/share/molnios/scripts	scripts

@@ -1,4 +1,7 @@
 topgrade-bin
 vscodium-bin
 cloudflare-warp-bin
+walker-bin
+elephant-all-bin
+yofi-bin
 heroic-games-launcher-bin

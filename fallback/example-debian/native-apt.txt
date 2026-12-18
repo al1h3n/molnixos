@@ -31,4 +31,5 @@ gamemode
 mangohud
 gimp
 krita
+feh
 kitty
