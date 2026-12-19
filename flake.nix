@@ -12,6 +12,29 @@
 {
   description = "MolnixOS - declarative MolniOS for NixOS, macOS, Arch, Debian and Alpine";
 
+  # Binary caches for a plain `nixos-rebuild switch` / `darwin-rebuild` /
+  # `nix build` of this flake, before /etc/nix/nix.conf has them (it only gets
+  # them AFTER a switch: modules/nix-caches.nix). `molnios` passes them itself
+  # (molnios-install lib/caches.sh). Nix asks once per value whether to trust
+  # it: answer y twice to remember it (~/.local/share/nix/trusted-settings.json,
+  # /root/... under sudo). accept-flake-config stays off on purpose: it would
+  # let ANY flake you run pick your substituters.
+  #
+  # Must be a literal (nix reads it before evaluating), so it copies
+  # lib/caches.nix; lib/default.nix fails evaluation if the two drift apart.
+  nixConfig = {
+    extra-substituters = [
+      "https://nix-community.cachix.org"
+      "https://cache.lantian.pub/lantian"
+      "https://cache.nixos-cuda.org"
+    ];
+    extra-trusted-public-keys = [
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
+  };
+
   inputs = {
     # Follow latest channel revision, promoted after Hydra build checks.
     nixpkgs.url = "nixpkgs/nixos-unstable";

@@ -25,4 +25,11 @@
     url = "https://cache.lantian.pub/lantian";
     key = "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=";
   }
+  {
+    # nixos-cuda's cache (NixOS wiki, CUDA page): prebuilt cudaSupport
+    # packages (obs-studio, ollama-cuda, ...), which cache.nixos.org does not
+    # ship because CUDA is unfree. Without it they compile locally.
+    url = "https://cache.nixos-cuda.org";
+    key = "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=";
+  }
 ]

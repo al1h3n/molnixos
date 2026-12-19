@@ -12,7 +12,7 @@ let
   # Same pinned cleaner as modules/nixos/system/packages/sweeper.nix.
   sweeper = pkgs.writeShellApplication {
     name = "sweeper";
-    runtimeInputs = with pkgs; [ coreutils findutils fontconfig systemd util-linux ];
+    runtimeInputs = with pkgs; [ coreutils findutils fontconfig gawk gnugrep systemd util-linux ];
     text = builtins.readFile "${inputs.sweeper}/sweeper.sh";
   };
 in

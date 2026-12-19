@@ -10,6 +10,8 @@ let
       coreutils # du, cut, rm, sync, truncate, basename
       findutils # find
       fontconfig # fc-cache
+      gawk # awk: size_kb, fmt_kb, mem_avail_kb (hard dependency, not guarded)
+      gnugrep # grep: zram check
       systemd # journalctl
       util-linux # swapoff, swapon
     ];

@@ -21,7 +21,18 @@ let
   stack = import ./profiles.nix { inherit lib; };
   registry = import ../modules/home/registry.nix;
   distro = import ../distro.nix;
-  cacheList = import ./caches.nix;
+  # flake.nix nixConfig has to repeat this list as a literal; stop evaluation
+  # (every host, the installer's `nix eval`) as soon as the two differ.
+  cacheList =
+    let
+      list = import ./caches.nix;
+      flakeCfg = (import ../flake.nix).nixConfig;
+    in
+    assert lib.assertMsg (
+      flakeCfg.extra-substituters == map (c: c.url) list
+      && flakeCfg.extra-trusted-public-keys == map (c: c.key) list
+    ) "flake.nix nixConfig must list the same caches, in the same order, as lib/caches.nix";
+    list;
 
   # Binary caches for one context (lib/caches.nix), [] when `caches = false`.
   cachesFor =
