@@ -460,6 +460,14 @@ in
   sunshine = { on = [ "nixos" ]; nixos = nixos + "/system/rdp.nix"; }; # game streaming host
   syncthing = { on = [ "nixos" ]; nixos = nixos + "/system/syncthing.nix"; };
 
+  # ── Full desktop environments (NixOS only; add the name to `apps`) ─────
+  gnome = { on = [ "nixos" ]; nixos = nixos + "/desktop/gnome.nix"; needs = _: [ ]; };
+  plasma = { on = [ "nixos" ]; nixos = nixos + "/desktop/plasma.nix"; needs = _: [ ]; };
+  xfce = { on = [ "nixos" ]; nixos = nixos + "/desktop/xfce.nix"; needs = _: [ ]; };
+  # Lightweight X11 tiling WM for old machines. Needs the sxwm flake input
+  # and overlay (flake.nix, lib/default.nix) uncommented first.
+  # sxwm = { on = [ "nixos" ]; nixos = nixos + "/desktop/sxwm.nix"; gui = true; };
+
   # ── Optional, off by default (listed so hosts can turn them on) ────────
   activity-watch = { file = apps + "/activity-watch.nix"; on = [ "systemd" ]; needs = p: [ p.aw-server-rust ]; };
   ollama = { file = apps + "/ollama.nix"; on = [ "linux" ]; };

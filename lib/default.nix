@@ -54,6 +54,7 @@ let
     (final: prev: {
       tuilet = final.callPackage ../pkgs/tuilet.nix { src = inputs.tuilet; };
       setrixtui = final.callPackage ../pkgs/setrixtui.nix { src = inputs.setrixtui; };
+      # sxwm = final.callPackage ../pkgs/sxwm.nix { src = inputs.sxwm; };
       # yazi with RAR extraction everywhere it is used (one store path, no collisions).
       yazi = prev.yazi.override { _7zz = final._7zz-rar; };
     })

@@ -28,9 +28,7 @@ in {
 
       # Pkgs
       ./desktop/doas.nix
-      # ./desktop/plasma.nix
-      # ./desktop/gnome.nix
-      # ./desktop/xfce.nix
+      # GNOME, Plasma, XFCE: add "gnome", "plasma" or "xfce" to a user's `apps`.
       # ./desktop/minegrub.nix # Theme for grub2.
 
       # System. (Hyprland, niri, Steam, libvirt, Tailscale, WARP, Sunshine and

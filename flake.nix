@@ -177,7 +177,8 @@
     #   inputs.nixpkgs.follows = "nixpkgs";
     # };
 
-    # Another WM for old machines.
+    # Another WM for old machines (X11). Built by pkgs/sxwm.nix. To enable,
+    # uncomment this, the overlay in lib/default.nix and the registry entry.
     # sxwm = {
     #   url = "github:uint23/sxwm";
     #   flake = false;
