@@ -12,7 +12,7 @@
   # Bundles from profiles/ (or paths to your own profile files).
   profiles = [
     "base" "dev" "desktop"
-    "virtualization"
+    # "virtualization"
     "media" "music" "recording"
     "gaming" "minecraft" #  "steam"
     "connections" "rdp-client" "rdp-server"
