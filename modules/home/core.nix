@@ -112,6 +112,21 @@ in
       // lib.mapAttrs (_: lib.mkForce) molni.host.links;
     molni.templates = lib.mapAttrs (_: lib.mkForce) molni.host.templates;
 
+    # First switch from a plain NixOS install: it enables programs.dconf, but a
+    # user who is already logged in keeps a session bus started with the old
+    # config, which does not know ca.desrt.dconf. Home Manager's `dconf load`
+    # talks to that bus and fails ("The name is not activatable"), failing the
+    # whole switch. Make the bus re-read its config (new service dirs) first.
+    # No session bus (nobody logged in): Home Manager starts a fresh one itself.
+    home.activation.reloadSessionBus = lib.mkIf (pkgs.stdenv.isLinux && config.dconf.enable) (
+      lib.hm.dag.entryBefore [ "dconfSettings" ] ''
+        if [[ -v DBUS_SESSION_BUS_ADDRESS ]]; then
+          run ${pkgs.dbus}/bin/dbus-send --session --print-reply --dest=org.freedesktop.DBus \
+            /org/freedesktop/DBus org.freedesktop.DBus.ReloadConfig >/dev/null || true
+        fi
+      ''
+    );
+
     # Render templates after Home Manager linked its files (old symlink at
     # target, from before it was template, is gone by then).
     home.activation.molniTemplates = lib.hm.dag.entryAfter [ "linkGeneration" ] ''

@@ -1,4 +1,4 @@
 # study - Anki, PDF tools, notes.
 {
-  apps = [ "study" "notes" ];
+  apps = [ "study" "stirling-pdf" "notes" ];
 }

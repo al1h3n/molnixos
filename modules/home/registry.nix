@@ -326,7 +326,6 @@ in
     pkgs = p: with p; [
       (anki.withAddons (with ankiAddons; [ passfail2 anki-connect review-heatmap ]))
       zathura # PDF viewer.
-      stirling-pdf-desktop # PDF editor.
     ];
   };
   study-misc = {
@@ -451,4 +450,108 @@ in
   activity-watch = { file = apps + "/activity-watch.nix"; on = [ "systemd" ]; needs = p: [ p.aw-server-rust ]; };
   ollama = { file = apps + "/ollama.nix"; on = [ "linux" ]; };
   variety = { file = apps + "/variety.nix"; on = [ "linux" ]; gui = true; };
+
+  # One app per entry. Where nixpkgs or a package manager lacks one, the
+  # resolver warns on that host (same as notion-app off aarch64-darwin).
+  blender = {
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.blender ];
+    native = { pacman = [ "blender" ]; apt = [ "blender" ]; apk = [ "blender" ]; cask = [ "blender" ]; };
+  };
+
+  # Office suites: pick one.
+  libreoffice = {
+    on = [ "linux" "darwin" ];
+    gui = true;
+    # libreoffice-fresh does not build on macOS; libreoffice-bin is the macOS one.
+    pkgs = p: [ (if p.stdenv.hostPlatform.isDarwin then p.libreoffice-bin else p.libreoffice-fresh) ];
+    native = { pacman = [ "libreoffice-fresh" ]; apt = [ "libreoffice" ]; apk = [ "libreoffice" ]; cask = [ "libreoffice" ]; };
+  };
+  freeoffice = {
+    # SoftMaker FreeOffice (unfree). nixpkgs: x86_64-linux only. Debian has it
+    # only from SoftMaker's own repository, Alpine not at all.
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.freeoffice ];
+    native = { aur = [ "freeoffice" ]; cask = [ "softmaker-freeoffice" ]; };
+  };
+  openoffice = {
+    # Apache OpenOffice: not in nixpkgs, Debian or Alpine.
+    on = [ "linux" "darwin" ];
+    nix = [ ];
+    needs = _: [ ];
+    gui = true;
+    native = { aur = [ "openoffice-bin" ]; cask = [ "openoffice" ]; };
+  };
+
+  # PDF editors.
+  stirling-pdf = {
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.stirling-pdf-desktop ];
+    native = { aur = [ "stirling-pdf-desktop-bin" ]; cask = [ "stirling-pdf" ]; };
+  };
+  masterpdfeditor = {
+    # Unfree. nixpkgs: Linux only.
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.masterpdfeditor ];
+    native = { aur = [ "masterpdfeditor" ]; cask = [ "master-pdf-editor" ]; };
+  };
+
+  zotero = {
+    # Reference manager. Not in Debian.
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.zotero ];
+    native = { pacman = [ "zotero" ]; apk = [ "zotero" ]; cask = [ "zotero" ]; };
+  };
+  upscayl = {
+    # AI image upscaler. nixpkgs: x86_64-linux and aarch64-darwin.
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.upscayl ];
+    native = { aur = [ "upscayl-bin" ]; cask = [ "upscayl" ]; };
+  };
+  appflowy = {
+    # Notes (Notion-like, unfree). nixpkgs: x86_64-linux and aarch64-darwin.
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.appflowy ];
+    native = { aur = [ "appflowy-bin" ]; cask = [ "appflowy" ]; };
+  };
+  deskreen = {
+    # Use another device's browser as a second screen. nixpkgs: Linux only.
+    on = [ "linux" "darwin" ];
+    gui = true;
+    pkgs = p: [ p.deskreen ];
+    native = { aur = [ "deskreen-bin" ]; cask = [ "deskreen" ]; };
+  };
+  rusty-rain = {
+    # Matrix rain in the terminal. Not in nixpkgs: AUR only.
+    nix = [ ];
+    needs = _: [ ];
+    native = { aur = [ "rusty-rain" ]; };
+  };
+  superfile = {
+    # TUI file manager.
+    pkgs = p: [ p.superfile ];
+    native = { pacman = [ "superfile" ]; brew = [ "superfile" ]; };
+  };
+
+  # Bars (noctalia already has one).
+  waybar = {
+    on = [ "linux" ];
+    gui = true;
+    pkgs = p: [ p.waybar ];
+    native = { pacman = [ "waybar" ]; apt = [ "waybar" ]; apk = [ "waybar" ]; };
+  };
+  wayle = {
+    # Wayland desktop shell (bar, panels).
+    on = [ "linux" ];
+    gui = true;
+    pkgs = p: [ p.wayle ];
+    native = { aur = [ "wayle-bin" ]; };
+  };
 }
