@@ -75,7 +75,6 @@ let
     # `godmode` lives under `optional-skills/`, which the CLI does not
     # auto-scan, so it needs tree URL pointing straight at skill dir.
     { repo = "https://github.com/NousResearch/hermes-agent/tree/main/optional-skills/security/godmode"; skill = "godmode"; }
-    { repo = "axelfreeman/marketing-mindset"; skill = "marketing-mindset"; }
     { repo = "dietrichgebert/ponytail"; skill = "ponytail"; }
     { repo = "ayghri/i-have-adhd"; skill = "i-have-adhd"; }
 
@@ -113,6 +112,9 @@ let
     name = "agent-skills-sync";
     runtimeInputs = [ pkgs.bun pkgs.git pkgs.coreutils pkgs.findutils ];
     text = ''
+      # Background job: a missing or private repo must fail, not pop up a login dialog.
+      export GIT_TERMINAL_PROMPT=0
+      unset SSH_ASKPASS GIT_ASKPASS
       failed=0
 
       # Dropping entry from manifest has to uninstall it,

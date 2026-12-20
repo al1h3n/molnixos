@@ -82,6 +82,14 @@ in {
     excludePackages = [ pkgs.xterm ];
   };
 
+  # xserver defaults SSH_ASKPASS to x11-ssh-askpass. Use a GTK (zenity) prompt.
+  programs.ssh.askPassword = toString (pkgs.writeShellScript "zenity-askpass" ''
+    case "$1" in
+      *assword*|*assphrase*|*PIN*) exec ${pkgs.zenity}/bin/zenity --password --title="$1" ;;
+      *) exec ${pkgs.zenity}/bin/zenity --entry --title=Authentication --text="$1" ;;
+    esac
+  '');
+
   # 4. Individual user configuration (software + informaiton).
   documentation.nixos.enable = false;
   users = {
