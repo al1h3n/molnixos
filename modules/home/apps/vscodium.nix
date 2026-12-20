@@ -1,12 +1,18 @@
-# VSCodium + Noctalia "vscode" template.
-# Template writes only colour file (.../noctalia.noctaliatheme-0.0.5-universal/themes/
-# NoctaliaTheme-color-theme.json); package.json manifest below makes it theme.
-# VS Code >= 1.74 reads extensions.json, not folder scan: onChange deletes it +
-# runs `codium --list-extensions` -> rebuilt with this theme (same trick as HM
-# programs.vscode mutableExtensionsDir). Then Ctrl+K Ctrl+T -> "Noctalia".
-# Live colours: theme JSON read once at load, settings.json watched -> when
-# Noctalia theme selected, colours mirrored into workbench.colorCustomizations;
-# other theme selected -> override removed.
+# VSCodium: settings + keybindings from molnios-shared, Noctalia theme.
+#
+# Settings: config/vscode/{user-settings,keybinds}.json copied to User/ on
+# switch, only when the repo file changed since the last import. Copies, not
+# links: VSCodium and the theme sync write settings.json. Your UI edits stay
+# until the repo file changes; then the edited file goes to <name>.bak first.
+#
+# Theme: Noctalia's "vscode" template writes only the colour file; the
+# package.json below makes it an extension. VSCodium >= 1.74 reads
+# extensions.json instead of scanning, so onChange deletes it and
+# `codium --list-extensions` rebuilds it (as Home Manager's programs.vscode
+# does). Then Ctrl+K Ctrl+T -> "Noctalia".
+# Live colours: the theme JSON is read once at load, settings.json is watched.
+# While Noctalia is the theme, its colours are mirrored into
+# workbench.colorCustomizations; another theme removes them.
 { pkgs, lib, config, molni, ... }:
 let
   codium = if molni.useNix "vscodium" then "${pkgs.vscodium}/bin/codium" else "codium";
@@ -19,105 +25,120 @@ let
 
   themeFile = "${config.home.homeDirectory}/${extDir}/themes/NoctaliaTheme-color-theme.json";
   settingsFile = "${userDir}/settings.json";
+  shared = "${molni.shared}/config/vscode";
+  stateDir = "${config.xdg.stateHome}/molnios/vscodium";
 
-  # settings.json is JSONC - VS Code allows comments, and this one starts with
-  # two. jq refuses to parse it, so colours are spliced in textually and
-  # every comment survives byte for byte.
+  # settings.json is JSONC (comments allowed): jq and json.load refuse it, so
+  # the colour block is spliced in as text and every comment survives.
   syncScript = pkgs.writers.writePython3Bin "vscodium-noctalia-sync" {
-    # Interpolated store/home paths blow past 79 chars on their own.
-    flakeIgnore = [ "E501" ];
+    flakeIgnore = [ "E501" ]; # store/home paths are long
   } ''
     import json
 
     THEME = "${themeFile}"
     SETTINGS = "${settingsFile}"
     KEY = '"workbench.colorCustomizations"'
-    THEME_KEY = '"workbench.colorTheme"'
-    NOCTALIA_THEME = "Noctalia"
+    ACTIVE = '"workbench.colorTheme": "Noctalia"'
+
+
+    def block_span(text):
+        # (start, end) of the KEY entry; brace depth, so nested objects
+        # do not end it early.
+        start = text.find(KEY)
+        if start == -1:
+            return None
+        depth = 0
+        for i in range(text.index("{", start), len(text)):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    return start, i + 1
+        return None
+
 
     try:
         with open(SETTINGS) as fh:
             text = fh.read()
     except OSError:
         text = "{\n}\n"
-    original = text
+    span = block_span(text)
 
-
-    def remove_customizations(text):
-        start = text.find(KEY)
-        if start == -1:
-            return text
-
-        value_start = text.index("{", start)
-        depth = 0
-        for end, ch in enumerate(text[value_start:], value_start):
-            if ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-
-        line_start = text.rfind("\n", 0, start) + 1
-        block_end = end + 1
-        while block_end < len(text) and text[block_end] in " \t":
-            block_end += 1
-        if block_end < len(text) and text[block_end] == ",":
-            block_end += 1
+    if ACTIVE not in text:
+        if span is None:
+            raise SystemExit(0)
+        # Drop the whole entry: its line, and the comma next to it.
+        start, end = span
+        line = text.rfind("\n", 0, start) + 1
+        while end < len(text) and text[end] in " \t":
+            end += 1
+        if end < len(text) and text[end] == ",":
+            end += 1
+            if end < len(text) and text[end] == "\n":
+                end += 1
         else:
-            before = text[:line_start].rstrip()
+            before = text[:line].rstrip()
             if before.endswith(","):
-                line_start = len(before) - 1
-        if block_end < len(text) and text[block_end] == "\n":
-            block_end += 1
-        return text[:line_start] + text[block_end:]
-
-
-    active = THEME_KEY + ': "' + NOCTALIA_THEME + '"' in text
-    if not active:
-        updated = remove_customizations(text)
-        if updated != text:
-            with open(SETTINGS, "w") as fh:
-                fh.write(updated)
-        raise SystemExit(0)
-
-    try:
-        with open(THEME) as fh:
-            colors = json.load(fh)["colors"]
-    except (OSError, ValueError, KeyError):
-        raise SystemExit(0)  # half-written or missing theme: leave settings alone
-
-    block = KEY + ": " + json.dumps(colors, indent=4, sort_keys=True)
-
-    start = text.find(KEY)
-    if start == -1:
-        # No such key yet: insert before final closing brace.
-        close = text.rfind("}")
-        head = text[:close].rstrip()
-        sep = "" if head.endswith(("{", ",")) else ","
-        text = head + sep + "\n    " + block + "\n}\n"
+                line = len(before) - 1  # last entry: cut the comma before
+            elif end < len(text) and text[end] == "\n":
+                end += 1
+        new = text[:line] + text[end:]
     else:
-        # Walk existing value's braces so nested objects do not end it early.
-        i = text.index("{", start)
-        depth = 0
-        for end, ch in enumerate(text[i:], i):
-            if ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-        text = text[:start] + block + text[end + 1:]
+        try:
+            with open(THEME) as fh:
+                colors = json.load(fh)["colors"]
+        except (OSError, ValueError, KeyError):
+            raise SystemExit(0)  # theme missing or half-written
+        block = KEY + ": " + json.dumps(colors, indent=4, sort_keys=True)
+        block = block.replace("\n", "\n    ")  # nest under the top level
+        if span:
+            new = text[:span[0]] + block + text[span[1]:]
+        else:
+            close = text.rfind("}")
+            head = text[:close].rstrip()
+            sep = "" if head.endswith(("{", ",")) else ","
+            new = head + sep + "\n    " + block + "\n}\n"
 
-    # Truncate in place rather than renaming: VSCodium watches inode.
-    if text != original:
+    # Write in place, no rename: VSCodium watches the inode.
+    if new != text:
         with open(SETTINGS, "w") as fh:
-            fh.write(text)
+            fh.write(new)
   '';
 
 in {
-  # The VSCodium package itself: registry.nix `pkgs`, or the distro / cask.
-  # Live theme mirroring needs systemd path unit (Noctalia is Linux-only anyway).
+  # Package: registry.nix `pkgs`, or the distro / cask.
+
+  # Repo file -> User/<name>. A stamp keeps the hashes of the last imported
+  # source and of the file written, to see "repo changed" and "edited in UI".
+  home.activation.vscodiumSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    vscodium_import() {
+      local src=$1 dst=$2 stamp="${stateDir}/$3.sha" new last_src="" last_dst=""
+      [ -f "$src" ] || return 0
+      new=$(sha256sum < "$src")
+      if [ -f "$stamp" ]; then
+        { read -r last_src; read -r last_dst; } < "$stamp" || true
+      fi
+      [ -f "$dst" ] && [ "$new" = "$last_src" ] && return 0
+      if [[ -v DRY_RUN ]]; then
+        echo "Would import $src -> $dst"
+        return 0
+      fi
+      if [ -f "$dst" ] && [ "$(sha256sum < "$dst")" != "$last_dst" ]; then
+        cp -- "$dst" "$dst.bak"
+        echo "VSCodium: $dst was edited, saved as $dst.bak"
+      fi
+      mkdir -p "$(dirname "$dst")" "${stateDir}"
+      cp -- "$src" "$dst"
+      chmod 644 "$dst"
+      printf '%s\n%s\n' "$new" "$(sha256sum < "$dst")" > "$stamp"
+      verboseEcho "VSCodium: imported $src"
+    }
+    vscodium_import "${shared}/user-settings.json" "${settingsFile}" settings
+    vscodium_import "${shared}/keybinds.json" "${userDir}/keybindings.json" keybindings
+  '';
+
+  # Live mirroring needs systemd (Noctalia is Linux-only anyway).
   systemd.user.services.vscodium-noctalia = lib.mkIf molni.hasSystemd {
     Unit.Description = "Mirror the Noctalia theme into VSCodium settings.json";
     Service = {

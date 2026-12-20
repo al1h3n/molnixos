@@ -1,4 +1,6 @@
 { pkgs, ... }: {
+  imports = [ ./bootloader-cleanup.nix ]; # Removes systemd-boot leftovers.
+
   environment.systemPackages = [ pkgs.grub2 ]; # grub-reboot INDEX (NixOS does not add it).
 
   boot.loader.grub = {

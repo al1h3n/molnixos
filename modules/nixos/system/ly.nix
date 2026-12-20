@@ -1,4 +1,11 @@
 { pkgs, variables, ... }: {
+  # ly starts every session, its "shell" one too, through the NixOS session
+  # wrapper. With logToJournal (default on) that wrapper sends the session's
+  # output to the journal, so the shell runs but prints nothing: only a
+  # blinking cursor. Compositor logs are kept anyway: niri-session runs niri as
+  # a systemd user service (journal), Hyprland writes its own hyprland.log.
+  services.displayManager.logToJournal = false;
+
   services.displayManager.ly = {
     enable = true;
 
