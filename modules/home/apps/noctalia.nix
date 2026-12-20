@@ -33,4 +33,12 @@ in {
   # Rendered, not linked: file holds absolute paths (avatar, wallpapers)
   # written as @HOME@ in dotfiles, so no user name lives in repo.
   molni.templates.".config/noctalia/config.toml" = "config/noctalia-v5.toml";
+
+  # Compositor templates for compositors this host lacks only print warnings
+  # ("hyprland.conf is missing"): drop them from the rendered config.
+  home.activation.noctaliaCompositors = lib.hm.dag.entryAfter [ "molniTemplates" ] (
+    lib.concatMapStrings (c: lib.optionalString (!molni.enabled c) ''
+      run ${pkgs.gnused}/bin/sed -i -E '/^\s*builtin_ids/{s/"${c}",\s*//;s/,\s*"${c}"//}' "${config.xdg.configHome}/noctalia/config.toml"
+    '') [ "hyprland" "niri" ]
+  );
 }

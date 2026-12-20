@@ -1,5 +1,13 @@
 # home.nix (Home Manager)
 { config, lib, variables, molni, ... }: {
+  # theme.toml uses the "noctalia" flavor, which Noctalia's yazi template writes
+  # only after its first theme apply. Empty placeholder until then (yazi errors
+  # on a missing flavor).
+  home.activation.yaziFlavor = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    f="${config.xdg.configHome}/yazi/flavors/noctalia.yazi/flavor.toml"
+    [ -e "$f" ] || { run mkdir -p "$(dirname "$f")"; run touch "$f"; }
+  '';
+
   # Ensure yazi's opener uses ImageMagick-backed viewer for image/* types.
   # This opens all image/* in gThumb; falls back to feh for lighter usage.
   xdg.mimeApps = lib.mkIf molni.isLinux {

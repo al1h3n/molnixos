@@ -7,10 +7,8 @@ in {
 
   # niri/nirimod edit modules at runtime: no read-only store link.
   # forceLinks: link to live checkout; else own copy, seeded once.
-  # No-nix mode: no activation script. forceLinks: whole dir linked; else config.kdl only.
-  molni.fallbackLinks =
-    if molni.host.forceLinks then { ".config/niri" = "config/niri"; }
-    else { ".config/niri/config.kdl" = "config/niri/niri.kdl"; };
+  # No-nix mode: no activation script, whole dir linked (includes are relative).
+  molni.fallbackLinks.".config/niri" = "config/niri";
 
   home.activation.niriConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     if molni.host.forceLinks then molni.forceLink variables.niri niriConfigDir else ''

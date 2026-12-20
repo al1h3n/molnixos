@@ -6,5 +6,6 @@
     # package = inputs.niri-glass.packages.${pkgs.stdenv.hostPlatform.system}.niri-glass;
   };
   environment.systemPackages = [ pkgs.xwayland-satellite ];
-  environment.sessionVariables.NIRI_CONFIG = "/home/${variables.username}/.config/niri/niri.kdl";
+  # config.kdl includes niri.kdl, then Noctalia's colours.
+  environment.sessionVariables.NIRI_CONFIG = "/home/${variables.username}/.config/niri/config.kdl";
 }
