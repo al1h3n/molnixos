@@ -23,6 +23,8 @@ in {
         run mkdir -p "$target"
         run cp -R "$source"/. "$target"/
       fi
+      # Copies made before config.kdl existed (NIRI_CONFIG points at it).
+      if [ ! -e "$target/config.kdl" ]; then run cp "$source/config.kdl" "$target/"; fi
     ''
   );
 }
