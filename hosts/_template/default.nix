@@ -21,6 +21,8 @@
   # ramSize = 16; # GB, hibernation swapfile
   # kernel = "zen"; # zen | latest | default | cachyos-<variant> (modules/nixos/system/kernel.nix)
   # caches = false; # skip lib/caches.nix binary caches (or: molnios --no-caches)
+  # forceLinks = false; # own copies of niri/VSCodium configs (molnios -fl 0)
+  # backups = 3; # .backup copies kept per file, 0 = none (molnios -bk 3)
   # machineName = "MyPC"; # network hostname; default: this folder's name
   # preset = "nix"; # nix | hybrid | native (non-NixOS only matters)
   # osName = "MolnixOS";

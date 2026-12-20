@@ -124,8 +124,11 @@ let
       # That lets several files (users/al1h3n.nix, users/al1h3n-laptop.nix)
       # describe the same login on different hosts.
       user = userFile.login or id;
-      # This host's tweaks for this one user (hosts/<h>/default.nix `userOverrides`).
-      override = (hostFile.userOverrides or { }).${id} or { };
+      # This host's tweaks for this one user (hosts/<h>/default.nix `userOverrides`),
+      # by login (what `molnios -fl/-kb` writes) or by file name (wins).
+      override =
+        let uo = hostFile.userOverrides or { };
+        in (uo.${user} or { }) // (uo.${id} or { });
       expandP = refs: stack.expandWithout profiles (hostFile.excludeProfiles or [ ]) refs;
       merged = stack.merge (
         expandP (hostFile.profiles or [ ])
@@ -211,6 +214,20 @@ let
     ctx:
     let
       r = resolve { host = ctx; inherit registry; pkgs = pkgsFor.${ctx.system}; };
+      # `molni-backup <path>`: moves path to <path>.backup, rotating older ones
+      # (host `backups` = how many). Home Manager's backupCommand, forceLink.
+      backup =
+        assert lib.assertMsg (lib.isInt ctx.backups && ctx.backups >= 0) "molni: backups must be a number >= 0";
+        pkgsFor.${ctx.system}.writeShellScript "molni-backup" ''
+          n=${toString ctx.backups} f=$1
+          slot() { if [ "$1" -eq 0 ]; then echo "$f.backup"; else echo "$f.backup.$1"; fi; }
+          if [ "$n" -eq 0 ]; then rm -rf -- "$f"; exit 0; fi
+          rm -rf -- "$(slot $((n - 1)))"
+          for ((i = n - 1; i > 0; i--)); do
+            if [ -e "$(slot $((i - 1)))" ] || [ -L "$(slot $((i - 1)))" ]; then mv -- "$(slot $((i - 1)))" "$(slot "$i")"; fi
+          done
+          mv -- "$f" "$(slot 0)"
+        '';
     in
     {
       host = ctx;
@@ -227,6 +244,25 @@ let
       # `molni.useNix "kitty"` - true when kitty comes from nixpkgs here.
       useNix = name: (r.source.${name} or null) == "nix";
       enabled = name: r.source ? ${name};
+      inherit backup;
+      # Activation snippet: dst becomes a symlink to src (live checkout); a real
+      # file/dir in the way goes through molni-backup.
+      forceLink =
+        src: dst:
+        let
+          s = lib.escapeShellArg src;
+          d = lib.escapeShellArg dst;
+        in
+        ''
+          if [ "$(readlink ${d} 2>/dev/null)" != ${s} ]; then
+            if [ -e ${d} ] && [ ! -L ${d} ]; then
+              run ${backup} ${d}
+              echo "molni: ${dst} backed up"
+            fi
+            run mkdir -p "$(dirname ${d})"
+            run ln -sfn ${s} ${d}
+          fi
+        '';
     };
 
   argsFor = ctx: {
@@ -407,6 +443,7 @@ let
       links = portable (cfg.molni.links // cfg.molni.fallbackLinks);
       templates = portable cfg.molni.templates;
       skipped = warnLines r;
+      options = { inherit (ctx) backups forceLinks; };
     };
 
   # What the installer prints after "skipped:" (apps and single packages).

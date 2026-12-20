@@ -11,6 +11,7 @@
 #   templates.tsv                               "<target>\t<template>", rendered with @HOME@ ...
 #   (paths say @HOME@ / @SHARED@ instead of the exporting user's own)
 #   skipped.txt                                 apps that need nix on this OS
+#   options.env                                 backups=<n>, forceLinks=<true|false>
 { writeShellApplication, jq, coreutils }:
 writeShellApplication {
   name = "export-fallback";
@@ -42,6 +43,7 @@ writeShellApplication {
       jq -r '.links | to_entries[] | "\(.key)\t\(.value)"' <<<"$h" > "$dir/links.tsv"
       jq -r '.templates | to_entries[] | "\(.key)\t\(.value)"' <<<"$h" > "$dir/templates.tsv"
       jq -r '.skipped[]' <<<"$h" > "$dir/skipped.txt"
+      jq -r '.options | to_entries[] | "\(.key)=\(.value)"' <<<"$h" > "$dir/options.env"
       echo "fallback/$host: $(cd "$dir" && printf '%s ' *)"
     done
   '';

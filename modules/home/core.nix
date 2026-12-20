@@ -85,6 +85,8 @@ in
       username = molni.host.user;
       homeDirectory = molni.host.home;
       stateVersion = molni.host.stateVersion;
+      # File in the way -> molni-backup (host `backups`). Also standalone HM.
+      backupCommand = "${molni.backup}";
 
       # Each package checked alone (lib/resolve.nix): one removed or
       # wrong-platform package never breaks the others.
@@ -118,7 +120,7 @@ in
     # talks to that bus and fails ("The name is not activatable"), failing the
     # whole switch. Make the bus re-read its config (new service dirs) first.
     # No session bus (nobody logged in): Home Manager starts a fresh one itself.
-    home.activation.reloadSessionBus = lib.mkIf (pkgs.stdenv.isLinux && config.dconf.enable) (
+    home.activation.reloadSessionBus = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && config.dconf.enable) (
       lib.hm.dag.entryBefore [ "dconfSettings" ] ''
         if [[ -v DBUS_SESSION_BUS_ADDRESS ]]; then
           run ${pkgs.dbus}/bin/dbus-send --session --print-reply --dest=org.freedesktop.DBus \

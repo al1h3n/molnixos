@@ -1,9 +1,10 @@
 # VSCodium: settings + keybindings from molnios-shared, Noctalia theme.
 #
 # Settings: config/vscode/{user-settings,keybinds}.json copied to User/ on
-# switch, only when the repo file changed since the last import. Copies, not
-# links: VSCodium and the theme sync write settings.json. Your UI edits stay
-# until the repo file changes; then the edited file goes to <name>.bak first.
+# switch, only when the repo file changed since the last import (copies:
+# VSCodium and the theme sync write settings.json). UI edits stay until the
+# repo file changes; then the edited file goes to <name>.bak first.
+# forceLinks = true: symlinks to the repo files instead.
 #
 # Theme: Noctalia's "vscode" template writes only the colour file; the
 # package.json below makes it an extension. VSCodium >= 1.74 reads
@@ -111,7 +112,18 @@ in {
 
   # Repo file -> User/<name>. A stamp keeps the hashes of the last imported
   # source and of the file written, to see "repo changed" and "edited in UI".
-  home.activation.vscodiumSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+  # No-nix mode (installer links): same links when forceLinks.
+  molni.fallbackLinks = lib.mkIf molni.host.forceLinks {
+    "${userDir}/settings.json" = "${shared}/user-settings.json";
+    "${userDir}/keybindings.json" = "${shared}/keybinds.json";
+  };
+
+  # forceLinks: link to the repo files instead (theme sync then writes there).
+  home.activation.vscodiumSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    if molni.host.forceLinks then
+      molni.forceLink "${shared}/user-settings.json" settingsFile
+      + molni.forceLink "${shared}/keybinds.json" "${userDir}/keybindings.json"
+    else ''
     vscodium_import() {
       local src=$1 dst=$2 stamp="${stateDir}/$3.sha" new last_src="" last_dst=""
       [ -f "$src" ] || return 0
@@ -136,7 +148,7 @@ in {
     }
     vscodium_import "${shared}/user-settings.json" "${settingsFile}" settings
     vscodium_import "${shared}/keybinds.json" "${userDir}/keybindings.json" keybindings
-  '';
+  '');
 
   # Live mirroring needs systemd (Noctalia is Linux-only anyway).
   systemd.user.services.vscodium-noctalia = lib.mkIf molni.hasSystemd {

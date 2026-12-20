@@ -28,5 +28,12 @@
     cursor = "clay_white"; # folder in molnios-shared/cursors
     gtkTheme = "adw-gtk3-dark";
     browser = ""; # default web browser: firefox | librewolf | "" = auto (first one listed in apps)
+    # Backups kept of a file in the way of a managed one: <file>.backup (newest),
+    # then .backup.1 ... .backup.<N-1>. 1 = one, replaced each time. 0 = none.
+    backups = 1;
+    # Configs apps write (niri dir, VSCodium settings/keybindings): true = links
+    # to the live dotfiles checkout (app edits land in the repo). false = own
+    # copies (repo changes do not reach them). molni.links always link.
+    forceLinks = true;
   };
 }
