@@ -68,6 +68,8 @@ in
       curl wget git openssh
       fastfetch btop duf
       bat eza fzf ripgrep fd zoxide jq gum tealdeer
+    ] ++ p.lib.optionals p.stdenv.hostPlatform.isLinux [
+      impala bluetui wiremix # Wi-Fi (iwd), Bluetooth, PipeWire TUIs.
     ];
     # Only used by no-nix preset (nix is preferred everywhere else).
     native = {
@@ -123,6 +125,14 @@ in
   cursor = { file = apps + "/cursor.nix"; on = [ "linux" ]; };
   fonts = { file = apps + "/fonts.nix"; };
   ui = { file = apps + "/ui.nix"; on = [ "linux" ]; };
+  kvantum = {
+    # Optional Qt style engine + Kvantum Manager. ui.nix uses Fusion so
+    # Noctalia colours apply; Kvantum themes use their own colours.
+    on = [ "linux" ];
+    gui = true;
+    pkgs = p: [ p.qt6Packages.qtstyleplugin-kvantum p.libsForQt5.qtstyleplugin-kvantum p.gruvbox-kvantum ];
+    native = { pacman = [ "kvantum" ]; };
+  };
   icons = { file = apps + "/icons.nix"; on = [ "linux" ]; };
   icons-papirus = { file = apps + "/icons-papirus.nix"; on = [ "linux" ]; needs = p: [ p.papirus-icon-theme ]; };
   # Builds two icon themes from their GitHub master branch (NOT pinned: impure, see ai-docs ISSUES 7).
@@ -281,8 +291,12 @@ in
 
   # ── App groups (were all in home/user.nix) ─────────────────────────────
   multimedia = {
+    file = apps + "/multimedia.nix";
     on = [ "linux" ];
     pkgs = p: with p; [
+      mpv # Default audio/video player (system/xdg.nix).
+      font-manager # Its Font Viewer launcher is hidden (multimedia.nix).
+      ffmpegthumbnailer
       songrec imagemagick yt-dlp # imagemagickBig only adds Ghostscript (PS/EPS); PDFs: poppler
       nsxiv geeqie # gthumb uses pixbuf, not imagemagick
       cliamp # Listen to a variety of sources.
@@ -312,7 +326,7 @@ in
       mapscii # Map.
       toilet tuilet # Rich print.
       setrixtui # Falling-sand Tetris (pkgs/setrixtui.nix).
-      tty-clock termdown globe-cli
+      tty-clock termdown globe-cli countryfetch
     ];
   };
   fun = {
@@ -544,8 +558,22 @@ in
   waybar = {
     on = [ "linux" ];
     gui = true;
-    pkgs = p: [ p.waybar ];
+    pkgs = p: [ p.waybar p.pulseaudio ]; # pulseaudio: pactl for mechabar's volume.sh
     native = { pacman = [ "waybar" ]; apt = [ "waybar" ]; apk = [ "waybar" ]; };
+  };
+  pavucontrol = {
+    # PipeWire/Pulse volume mixer (GUI). wiremix (cli app) is the TUI one.
+    on = [ "linux" ];
+    gui = true;
+    pkgs = p: [ p.pavucontrol ];
+    native = { pacman = [ "pavucontrol" ]; apt = [ "pavucontrol" ]; apk = [ "pavucontrol" ]; };
+  };
+  mousepad = {
+    # Simple GUI text editor.
+    on = [ "linux" ];
+    gui = true;
+    pkgs = p: [ p.mousepad ];
+    native = { pacman = [ "mousepad" ]; apt = [ "mousepad" ]; apk = [ "mousepad" ]; };
   };
   wayle = {
     # Wayland desktop shell (bar, panels).

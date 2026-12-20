@@ -14,6 +14,7 @@ let
   # discarded and Noctalia palette can never be selected. So it is seeded
   # once instead of being read-only store symlink.
   #
+  # Kvantum is its own app (registry.nix "kvantum"), not needed here.
   # style=Fusion on purpose: Adwaita-Dark and Kvantum hardcode their own
   # colours and ignore custom_palette, so Noctalia's palette would not show up.
   # Switch it in qt6ct GUI if you prefer fixed style over live colours.
@@ -88,15 +89,12 @@ in {
   );
 
   home.packages = with pkgs; [
-    qt6Packages.qtstyleplugin-kvantum
-    libsForQt5.qtstyleplugin-kvantum
     kdePackages.qtwayland # for dupeguru
 
     adw-gtk3
     adwaita-qt
     adwaita-qt6
     gruvbox-dark-gtk
-    gruvbox-kvantum # found via XDG_DATA_DIRS, no manual symlink needed
     nwg-look
   ];
 }
