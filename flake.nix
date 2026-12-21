@@ -2,10 +2,10 @@
 #
 # hosts/<name>/ = a machine, users/<login>.nix = a person, profiles/ = bundles
 # (apps + modules for any OS). lib/default.nix stacks them and builds:
-#   nixos  -> nixosConfigurations.<host>                 nixos-rebuild switch --flake .
-#   darwin -> darwinConfigurations.<host>                darwin-rebuild switch --flake .
+#   nixos  -> nixosConfigurations.<host>                 nh os switch .
+#   darwin -> darwinConfigurations.<host>                nh darwin switch .
 #   arch, debian, alpine
-#          -> homeConfigurations."<user>@<host>"         home-manager switch --flake .
+#          -> homeConfigurations."<user>@<host>"         nh home switch .
 #   arch, debian
 #          -> systemConfigs.<host>                       system-manager switch --flake . --sudo
 # All commands pick right host from machine's hostname by themselves.
@@ -255,20 +255,13 @@
       };
 
       # Tools installer runs, from this flake's own pinned inputs:
-      #   nix run .#home-manager -- switch --flake .
-      #   nix run .#system-manager -- switch --flake . --sudo     (Linux)
-      #   sudo nix run .#darwin-rebuild -- switch --flake .       (macOS, first time)
+      #   nix run .#nh -- os|darwin switch . / home switch .   (any first switch)
+      #   nix run .#system-manager -- switch --flake . --sudo  (Linux)
       packages = forSystems (
         pkgs:
-        let
-          system = pkgs.stdenv.hostPlatform.system;
-        in
-        { home-manager = inputs.home-manager.packages.${system}.home-manager; }
+        { inherit (pkgs) nh; }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-          system-manager = inputs.system-manager.packages.${system}.default;
-        }
-        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-          darwin-rebuild = inputs.nix-darwin.packages.${system}.darwin-rebuild;
+          system-manager = inputs.system-manager.packages.${pkgs.stdenv.hostPlatform.system}.default;
         }
       );
 

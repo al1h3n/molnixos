@@ -103,6 +103,7 @@ in
         MOLNIOS_DIR = molni.host.lshared; # ~/.local/share/molnios (config, scripts, images, sfx links)
         MOLNIOS_CONFIG = "${molni.shared}/config"; # the dotfiles' config/ folder
         MOLNIOS_WALLPAPERS = molni.host.mediaPath;
+        NH_FLAKE = molni.host.flakePath; # `nh os|darwin|home switch` without a path
       };
     };
 

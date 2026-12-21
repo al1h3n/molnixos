@@ -80,8 +80,14 @@ in
     };
   };
   nix-tools = {
-    # nh: one Rust CLI for `nh os|darwin|home switch`, with diffs (nvd) and nom output.
-    pkgs = p: with p; [ nh nix-output-monitor nvd nurl ];
+    # Cheat sheet: molnios-shared documentation/nix.md.
+    pkgs = p: with p; [
+      nh # nh os|darwin|home switch, nh clean, nh search: compact build view, package diff, self-sudo.
+      nix-output-monitor # nom: build tree + progress for nom build/shell/develop, nom-shell.
+      nvd # Package diff of two generations / store paths (nvd diff old new).
+      nurl # Fetcher call + hash from a URL: nurl https://github.com/o/r [rev].
+      nix-search-tv # Fuzzy search of nixpkgs, NixOS + Home Manager options (`nq` in fish/zsh).
+    ];
   };
   zellij = {
     # Terminal multiplexer. Nix where it can, distro package otherwise.

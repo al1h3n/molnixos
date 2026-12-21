@@ -131,14 +131,16 @@ NixOS `autoUpgrade` pulls + switches daily too. `topgrade` does rest
 All of them pick the host from this machine's hostname.
 
 ```bash
-sudo nixos-rebuild switch --flake .              # NixOS
-sudo darwin-rebuild switch --flake .             # macOS
-nix run .#home-manager -- switch --flake .       # Arch / Debian / Alpine (dotfiles, user packages)
+nh os switch .                                   # NixOS
+nh darwin switch .                               # macOS
+nh home switch .                                 # Arch / Debian / Alpine (dotfiles, user packages)
 nix run .#system-manager -- switch --flake . --sudo   # Arch / Debian (/etc, services)
 molnios --update                                 # latest everything + apply
 ```
 
-Or `nh os switch .`, `nh darwin switch .`, `nh home switch .` ([nh](https://github.com/nix-community/nh) is in the `nix-tools` app).
+[nh](https://github.com/nix-community/nh) (`nix-tools` app; before the first
+switch: `nix run .#nh --`) shows one compact build view and a package diff,
+and asks for sudo itself. More: molnios-shared `documentation/nix.md`.
 
 ### ➡️ Where files are
 
