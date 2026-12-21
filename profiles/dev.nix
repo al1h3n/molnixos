@@ -1,4 +1,4 @@
-# dev - coding: VSCodium, AI agents.
+# dev - coding: VSCodium, AI agents, LSP servers/linters for VSCodium + LazyVim.
 {
-  apps = [ "vscodium" "vibecoding" ];
+  apps = [ "vscodium" "lsp" "vibecoding" ];
 }

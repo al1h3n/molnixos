@@ -115,7 +115,7 @@ in
     pkgs = p: [ p.yazi ];
     native = { pacman = [ "yazi" ]; apk = [ "yazi" ]; brew = [ "yazi" ]; };
   };
-  lsp = { file = apps + "/lsp.nix"; };
+  lsp = { file = apps + "/lsp.nix"; }; # Servers/linters + extras for LazyVim and VSCodium (dev profile).
   shells = { file = apps + "/shells.nix"; };
   vibecoding = { file = apps + "/vibecoding.nix"; };
   yt-x = { file = apps + "/yt-x.nix"; on = [ "linux" "darwin" ]; };
@@ -251,8 +251,9 @@ in
   };
   spicetify = { file = apps + "/spicetify.nix"; on = [ "linux" "darwin" ]; gui = true; };
   vscodium = {
+    # Package installed by apps/vscodium.nix (wrapped with LSP PATH); `needs`
+    # defaults to p.vscodium.
     file = apps + "/vscodium.nix";
-    pkgs = p: [ p.vscodium ];
     on = [ "linux" "darwin" ];
     gui = true;
     native = { aur = [ "vscodium-bin" ]; cask = [ "vscodium" ]; };

@@ -1,6 +1,8 @@
-{ pkgs, ... }:{
-  home.packages = with pkgs; [
-    clang-tools        # Provides clangd (LSP), used by the VSCodium clangd extension.
-    # cmake # Build tool, moved to shells/cpp.nix - no CMakeLists.txt on this machine.
-  ];
+# C/C++: clang-tools = clangd (LSP, runs clang-tidy) + clang-format.
+# Reads compile_commands.json (shells/cpp.nix exports it from CMake).
+{ pkgs, ... }:
+{
+  molni.lsp.packages = [ pkgs.clang-tools ];
+  molni.lsp.extensions = [ pkgs.vscode-extensions.llvm-vs-code-extensions.vscode-clangd ];
+  programs.lazyvim.extras.lang.clangd.enable = true;
 }

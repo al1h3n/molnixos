@@ -14,9 +14,26 @@
 # Live colours: the theme JSON is read once at load, settings.json is watched.
 # While Noctalia is the theme, its colours are mirrored into
 # workbench.colorCustomizations; another theme removes them.
+#
+# Extensions: declared below + molni.lsp.extensions (apps/lsp), linked by Home
+# Manager; Marketplace installs still work. LSP binaries (molni.lsp.packages)
+# are on the codium wrapper's PATH only, not in the terminal.
 { pkgs, lib, config, molni, ... }:
 let
   codium = if molni.useNix "vscodium" then "${pkgs.vscodium}/bin/codium" else "codium";
+  lsp = config.molni.lsp or { packages = [ ]; extensions = [ ]; };
+  extensions = lsp.extensions ++ (with pkgs.vscode-extensions; [ pkief.material-icon-theme jdinhlife.gruvbox ]);
+
+  # Wrapper: .desktop runs `codium` by name, so launchers get it too. Suffix:
+  # tools of a project shell (`codium .` from `ns rust`) win.
+  wrap = molni.useNix "vscodium" && pkgs.stdenv.hostPlatform.isLinux && lsp.packages != [ ];
+  wrapped = pkgs.symlinkJoin {
+    name = "vscodium-${pkgs.vscodium.version}";
+    inherit (pkgs.vscodium) pname version meta;
+    paths = [ pkgs.vscodium ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = "wrapProgram $out/bin/codium --suffix PATH : ${lib.makeBinPath lsp.packages}";
+  };
   userDir =
     if molni.isDarwin
     then "${config.home.homeDirectory}/Library/Application Support/VSCodium/User"
@@ -108,7 +125,24 @@ let
   '';
 
 in {
-  # Package: registry.nix `pkgs`, or the distro / cask.
+  # Package: nixpkgs (wrapped), or the distro / cask (null: HM installs none).
+  programs.vscodium = {
+    enable = true;
+    package = if !(molni.useNix "vscodium") then null else if wrap then wrapped else pkgs.vscodium;
+    profiles.default.extensions = extensions;
+  };
+  # No wrapper (cask, AUR): servers have to be on the normal PATH.
+  home.packages = lib.optionals (!wrap) lsp.packages;
+
+  # Hand-installed copies of declared extensions (<id>-<version>[-platform]/)
+  # would shadow the linked ones.
+  home.activation.vscodiumDuplicateExtensions = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
+    for id in ${lib.escapeShellArgs (map (e: lib.toLower e.vscodeExtUniqueId) extensions)}; do
+      for d in "$HOME/${extRoot}/$id"-[0-9]*; do
+        if [ -d "$d" ] && [ ! -L "$d" ]; then run rm -rf $VERBOSE_ARG -- "$d"; fi
+      done
+    done
+  '';
 
   # Repo file -> User/<name>. A stamp keeps the hashes of the last imported
   # source and of the file written, to see "repo changed" and "edited in UI".

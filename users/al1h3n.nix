@@ -31,7 +31,6 @@
 
     # CLI apps and programming.
     "zellij" "kitty" "yazi"
-    "lsp" "shells"
 
     # Services.
     "airpods" "activity-watch" # "ocr"

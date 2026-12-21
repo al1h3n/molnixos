@@ -28,7 +28,6 @@
 
     # CLI apps and programming.
     "yazi"
-    "lsp" "shells"
 
     # Services.
     "airpods"
