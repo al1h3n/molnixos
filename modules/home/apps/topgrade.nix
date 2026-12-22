@@ -9,12 +9,18 @@
     enable = true;
     settings = {
       misc = {
-        # These would run nixos-rebuild/home-manager without our flake, or
-        # upgrade distro packages second time.
-        disable = [ "system" "nix" "home_manager" ];
-        no_self_update = true; # nix updates topgrade itself
+        # system/nix/home_manager: would run `nh os switch -u` (local flake
+        # update) or upgrade distro packages a second time. The rest come
+        # from nixpkgs, so nix updates them: topgrade itself (self_update,
+        # was no_self_update before topgrade 18), Claude Code, Antigravity,
+        # VSCodium extensions (a Marketplace update shadows the linked ones),
+        # Hyprland plugins (hyprpm).
+        disable = [
+          "system" "nix" "home_manager"
+          "self_update" "claude_code" "antigravity" "vscodium" "hyprpm"
+        ];
       };
-      commands."MolniOS (repos, flake inputs, distro packages, switch)" = "molnios --update --yes";
+      commands."MolniOS (repos + CI flake.lock, distro packages, switch)" = "molnios --update --yes";
     };
   };
 }
