@@ -131,11 +131,13 @@ in {
     git.enable = true;
     zsh.enable = true;
     fish.enable = true;
-    thunar = {
-      enable = true;
-      plugins = [ pkgs.thunar-volman ];
-    };
+
+    # thunar = {
+    #   enable = true;
+    #   plugins = [ pkgs.thunar-volman ];
+    # };
     # For GVFS
+
     dconf.enable = true;
     xfconf.enable = true;
 
@@ -173,6 +175,7 @@ in {
       libnotify killall
       neovim
       file # MIME check in borderline.sh / molnios-colorgen.sh.
+      luciole # Faster than thunar or COSMIC files, PCManFM, spacedrive
     ];
   };
 

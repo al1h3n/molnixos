@@ -3,7 +3,7 @@
 {
   apps = [
     "cursor" "icons" "icons-papirus" "theming" "xdg" "associations"
-    "thunar" "peazip"
+    "peazip" # "thunar"
     "window-manager" "hardware-tools"
   ];
 }
