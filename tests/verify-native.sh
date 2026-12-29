@@ -5,7 +5,7 @@
 #   tests/verify-native.sh            all package managers
 #   tests/verify-native.sh apt apk    only these
 #
-#   pacman - archlinux.org JSON API      aur  - aur.archlinux.org RPC v5
+#   pacman - official mirror repo DBs    aur  - aur.archlinux.org RPC v5
 #   apt    - Debian madison (trixie)     apk  - pkgs.alpinelinux.org (edge)
 #   brew / cask - formulae.brew.sh API
 # Exit code 1 if any name is missing.
@@ -20,11 +20,23 @@ only=("$@")
 data=$(nix eval --json --file modules/home/registry.nix --apply \
   'r: builtins.mapAttrs (_: e: removeAttrs (e.native or { }) [ "mas" ]) r')
 
+# archlinux.org drops connections from CI runners when queried once per
+# package, so fetch the repo databases from the official mirror once.
+pacman_names=""
+if [ ${#only[@]} -eq 0 ] || [[ " ${only[*]} " == *" pacman "* ]]; then
+  for repo in core extra multilib; do
+    # entries look like <name>-<version>-<release>/
+    pacman_names+=$(curl -fsSL --retry 3 --retry-all-errors \
+      "https://geo.mirror.pkgbuild.com/$repo/os/x86_64/$repo.db" |
+      tar -tz | sed -n 's|-[^-]*-[^-]*/$||p')$'\n'
+  done
+fi
+
 exists_in() { # <manager> <package>
   local q
   q=$(printf %s "$2" | jq -sRr @uri)
   case "$1" in
-    pacman) curl -fsS "https://archlinux.org/packages/search/json/?name=$q" | jq -e '.results | length > 0' >/dev/null ;;
+    pacman) grep -qxF -- "$2" <<<"$pacman_names" ;;
     aur) curl -fsS "https://aur.archlinux.org/rpc/v5/info?arg%5B%5D=$q" | jq -e '.resultcount > 0' >/dev/null ;;
     apt) [ -n "$(curl -fsS "https://api.ftp-master.debian.org/madison?package=$q&s=$DEBIAN_SUITE&text=on")" ] ;;
     # Read whole page first: `curl | grep -q` under pipefail fails at random
@@ -46,7 +58,7 @@ while IFS=$'\t' read -r app pm pkg; do
     printf 'MISSING  %-7s %-28s (%s)\n' "$pm" "$pkg" "$app"
     missing=$((missing + 1))
   fi
-  sleep 0.3 # be polite to the APIs
+  [ "$pm" = pacman ] || sleep 0.3 # be polite to the APIs
 done < <(jq -r 'to_entries[] | .key as $app | .value | to_entries[] | .key as $pm | .value[] | "\($app)\t\($pm)\t\(.)"' <<<"$data")
 
 echo
